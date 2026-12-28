@@ -51,13 +51,13 @@ All endpoints live under `https://fx.risanb.com`:
 
 ## Run Locally
 
-Requires **Node.js 22+** (`.node-version` pins Node 24 for CI and deployment).
+Requires **Node.js 22.19+** (`.node-version` pins Node 24 for CI and deployment).
 
 ```bash
 npm ci
 npm run dev      # Local dev server at http://localhost:4321
 npm run build    # Build static site to dist/ and check the Cloudflare limits
-npm run preview  # Preview dist/ locally with Cloudflare Wrangler
+npm run preview  # Preview dist/ locally
 npm test         # Unit tests (node --test)
 npm run test:e2e # Browser tests of dist/ (Playwright), after a build; once before: npx playwright install chromium
 npm run lint     # Lint JavaScript, Vue, and Astro source with Oxlint
@@ -111,10 +111,10 @@ Every pull request to `main`, and every merge, runs the lint, the format check, 
 
 ## Deployment
 
-The site is a set of static assets served by a Cloudflare Worker with no script (`wrangler.toml`: name `currencies`, assets from `./dist`, `not_found_handling = "404-page"`). The custom domain `fx.risanb.com` is attached to the Worker in Cloudflare, not in `wrangler.toml`. Cloudflare Workers Builds deploys from `main` after every push, including the data commits:
+The site is a set of static assets served by a Cloudflare Worker with no script (`cloudflare.config.ts`: name `fx`, `notFoundHandling: '404-page'`). That file also names the custom domain `fx.risanb.com`. Cloudflare Workers Builds deploys from `main` after every push, including the data commits:
 
 - Build command: `npm run build`
-- Deploy command: `npx wrangler deploy`
+- Deploy command: `npm run cf:deploy`
 
 `scripts/check-dist.js` runs after the build and fails it when `dist/` has more than 19,000 files, a file over 24 MiB, or no `404.html` / `id/404.html` (Cloudflare's free plan allows 20,000 files of up to 25 MiB). `public/_headers` sets open CORS on `/api/*`, `/csv/*`, and `/download/*`.
 
