@@ -51,7 +51,7 @@ All endpoints live under `https://fx.risanb.com`:
 
 ## Run Locally
 
-Requires **Node.js 22.19+** (`.node-version` pins Node 24 for CI and deployment).
+Requires **Node.js 22.23.4+** (`.node-version` pins Node 24 for CI and deployment).
 
 ```bash
 npm ci
