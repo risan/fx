@@ -33,7 +33,7 @@ Access requires no API key or login. See [source terms](#sources--credits) befor
 
 Every value is **units of the currency per 1 USD**. USD is the base: it has no file and is always 1 (the site and `/api/currencies.json` list it anyway). Older dates are monthly averages dated the first of the month (`bis-monthly`, `imf-monthly`, `worldbank-monthly`); later dates are daily. Frankfurter calculations and private Coin Metrics prices are labelled unofficial. The catalogue includes observation counts, an exclusive `retiredFrom` date where applicable, and `breaks` for known changes in scale or reference convention.
 
-The explorer computes any pair as a cross rate, `value(quote) / value(base)`, on the dates both currencies have. A monthly observation pairs with the other side’s monthly value or the arithmetic mean of its available daily observations that month. The result is a ratio of averages. The home table compares each leg’s latest available observation and shows their dates.
+The explorer computes any pair as a cross rate, `value(quote) / value(base)`, on the dates both currencies have. A monthly observation pairs with the other side’s monthly value or the arithmetic mean of its available daily observations that month. The result is a ratio of averages. The home table compares each leg’s latest available observation and shows their dates. A retired currency has a rate there only in USD and in a currency that stopped on the same day.
 
 ## API Reference
 

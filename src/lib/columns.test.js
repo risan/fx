@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { columnsForWidth, currenciesToCsv, parseColumns } from './columns.js';
+import { columnsForWidth, currenciesToCsv, latestQuote, parseColumns } from './columns.js';
 
 const usd = {
   code: 'USD',
@@ -55,4 +55,25 @@ test('the file has the rates in the chosen base, marks calculated ones and has o
   );
   // A calculated base makes every rate a calculated one.
   assert.match(currenciesToCsv([usd], xau, []), /^USD,US Dollar,XAU,2000,false$/m);
+});
+
+test('a retired currency has a rate only in the dollar and in a currency that stopped on the same day', () => {
+  const dem = {
+    code: 'DEM',
+    name: 'German Mark',
+    kind: 'retired',
+    official: true,
+    latest: { value: 1.6, date: '1998-12-31' },
+  };
+  const nlg = { ...dem, code: 'NLG', latest: { value: 2, date: '1998-12-31' } };
+  const hrk = { ...dem, code: 'HRK', latest: { value: 7, date: '2022-12-30' } };
+
+  assert.deepEqual(latestQuote(dem, usd), { rate: 1.6, date: '1998-12-31' });
+  assert.deepEqual(latestQuote(usd, dem), { rate: 1 / 1.6, date: '1998-12-31' });
+  assert.equal(latestQuote(nlg, dem).rate, 1.25);
+  assert.equal(latestQuote(dem, eur).rate, undefined);
+  assert.equal(latestQuote(eur, dem).rate, undefined);
+  assert.equal(latestQuote(hrk, dem).rate, undefined);
+  assert.match(currenciesToCsv([dem], eur, []), /^DEM,German Mark,EUR,,true$/m);
+  assert.match(currenciesToCsv([usd], dem, ['date']), /^USD,US Dollar,DEM,0.625,true,1998-12-31$/m);
 });
