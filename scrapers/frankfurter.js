@@ -4,7 +4,7 @@ import { fetchText, readSeries, sourceDir, writeSeries } from './lib.js';
 
 const API = 'https://api.frankfurter.dev/v2/rates';
 const ACTIVE = new Set((
-  'AFN AMD AOA ARS AWG AZN BAM BBD BDT BHD BIF BMD BOB BSD BTN BWP BYN BZD CDF CRC CUP CVE DJF DOP EGP ERN ETB FJD FKP ' +
+  'AFN ALL AMD AOA ARS AWG AZN BAM BBD BDT BHD BIF BMD BOB BSD BTN BWP BYN BZD CDF CRC CUP CVE DJF DOP EGP ERN ETB FJD FKP ' +
   'GEL GHS GIP GMD GNF GTQ GYD HNL HTG IQD IRR JMD JOD KES KGS KHR KMF KPW KYD KZT LAK LBP LRD LSL LYD MAD MDL ' +
   'MGA MKD MMK MNT MOP MRU MVR MWK MZN NAD NGN NIO NPR PAB PGK PKR PYG RSD RWF SBD SCR SDG SHP SLE SOS SRD SSP STN SVC ' +
   'SYP SZL TJS TMT TND TOP TZS UGX UZS VES VND VUV WST XAF XAG XAU XCD XCG XOF XPF YER ZMW ZWG'
@@ -12,10 +12,12 @@ const ACTIVE = new Set((
 const HISTORY = ['CUC', 'SLL', 'ZWL', 'ANG', 'SYP', 'SSP', 'STD', 'MRO'];
 const GAPS = ['AFN', 'BHD', 'GNF', 'IRR', 'KZT', 'NPR', 'PKR', 'SDG', 'SVC', 'TND', 'SLE', 'MRU', 'STN'];
 const FIRST = '2024-03-02';
-const RECENT = new Set(['ARS', 'BAM', 'MKD', 'RSD']);
+const RECENT = new Set(['ALL', 'ARS', 'BAM', 'MKD', 'RSD']);
+// Single wrong values at the source, far from the days around them.
+const WRONG = new Set(['SLL 1999-03-19', 'SLL 2008-06-06', 'SLL 2015-03-03', 'SLL 2016-05-04', 'SLL 2016-05-09']);
 
 export function acceptReference(code, date, value) {
-  if (!validDate(code, date)) {
+  if (!validDate(code, date) || WRONG.has(`${code} ${date}`)) {
     return false;
   }
 
@@ -32,7 +34,8 @@ export function acceptReference(code, date, value) {
     return date >= '2020-01-01';
   }
 
-  if (code === 'STD' && date < '2001-06-01') {
+  // Before these dates the source is far from the BIS monthly averages, which then cover the history.
+  if ((code === 'STD' && date < '2009-04-01') || (code === 'SSP' && date < '2021-11-01')) {
     return false;
   }
 
@@ -78,6 +81,7 @@ export function ingest(text, series, from, to, codes) {
 
 export function checkContributors(snapshot, series, today) {
   const oldest = new Date(Date.parse(today) - 7 * 86400000).toISOString().slice(0, 10);
+  const diverged = new Map();
   let checked = 0;
 
   for (const { quote, providers = [] } of snapshot) {
@@ -96,7 +100,7 @@ export function checkContributors(snapshot, series, today) {
     const matches = comparisons.filter((p) => Math.abs(rows.get(p.date) / p.rate - 1) < 0.2);
 
     if (matches.length * 2 < comparisons.length) {
-      throw new Error(`${quote} diverges from institutional references on matching dates`);
+      diverged.set(quote, `${quote} diverges from institutional references on matching dates`);
     }
 
     checked += 1;
@@ -106,7 +110,48 @@ export function checkContributors(snapshot, series, today) {
     throw new Error(`Too few comparable institutional references (${checked})`);
   }
 
-  console.log(`Frankfurter reference checks passed for ${checked} currencies`);
+  console.log(`Frankfurter: compared ${checked} currencies with institutional references, ${diverged.size} diverged`);
+
+  return diverged;
+}
+
+// The rows to write for each currency. A bad one is left out, so that its last good file stays and the others are
+// still updated.
+export function planSeries(series, existing, snapshot, today) {
+  const failed = checkContributors(snapshot, series, today);
+  const files = new Map();
+
+  for (const code of ACTIVE) {
+    const rows = series.get(code);
+    const last = rows && [...rows.keys()].sort().at(-1);
+
+    if (!last || Date.parse(today) - Date.parse(last) > 10 * 86400000) {
+      failed.set(code, `Missing or stale Frankfurter series for ${code}`);
+    }
+  }
+
+  for (const [code, old] of existing) {
+    if (failed.has(code)) {
+      continue;
+    }
+
+    const rows = new Map(series.get(code));
+
+    for (const { date, value } of old) {
+      if (!rows.has(date) && acceptReference(code, date, value)) {
+        rows.set(date, value);
+      }
+    }
+
+    if (!rows.size) {
+      failed.set(code, `No Frankfurter data for ${code}`);
+      continue;
+    }
+
+    files.set(code, [...rows].map(([date, value]) => ({ date, value })));
+  }
+
+  return { files, failed: [...failed.values()] };
 }
 
 async function main() {
@@ -135,31 +180,14 @@ async function main() {
 
   ingest(await fetchText(`${API}.csv?base=USD&from=${start}&to=${today}`), series, start, today, new Set([...ACTIVE, 'ANG', 'ZWL']));
   const snapshot = await fetchText(`${API}?base=USD&date=${today}&expand=providers`);
-  checkContributors(JSON.parse(snapshot), series, today);
+  const { files, failed } = planSeries(series, existing, JSON.parse(snapshot), today);
 
-  for (const code of ACTIVE) {
-    const rows = series.get(code);
-    const last = rows && [...rows.keys()].sort().at(-1);
-
-    if (!last || Date.parse(today) - Date.parse(last) > 10 * 86400000) {
-      throw new Error(`Missing or stale Frankfurter series for ${code}`);
-    }
+  for (const [code, rows] of files) {
+    await writeSeries(join(folder, `${code}.csv`), rows);
   }
 
-  for (const [code, old] of existing) {
-    const rows = series.get(code) ?? new Map();
-
-    for (const { date, value } of old) {
-      if (!rows.has(date) && acceptReference(code, date, value)) {
-        rows.set(date, value);
-      }
-    }
-
-    if (!rows.size) {
-      throw new Error(`No Frankfurter data for ${code}`);
-    }
-
-    await writeSeries(join(folder, `${code}.csv`), [...rows].map(([date, value]) => ({ date, value })));
+  if (failed.length > 0) {
+    throw new Error(`Frankfurter series not updated: ${failed.join('; ')}`);
   }
 }
 
