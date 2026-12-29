@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { strToU8 } from 'fflate';
 import { legacySeries, parseBulkSeries, pickSeriesPerCurrency } from './bis.js';
@@ -6,13 +9,14 @@ import { rowsFromPage } from './coinmetrics.js';
 import { toUsdSeries } from './ecb.js';
 import { acceptReference, checkContributors, ingest, planSeries } from './frankfurter.js';
 import { metalSeries } from './imf.js';
+import { readSeries, writeSeries } from './lib.js';
 import { extractPinkSheetUrl, parseMonthlySheet } from './worldbank.js';
 
 test('BIS: only monthly averages, without the empty periods, and the euro uses the euro-area aggregate', () => {
   const series = parseBulkSeries([
     'FREQ,REF_AREA,CURRENCY,COLLECTION,TITLE,1998-12,1998-12-31,1998-Q4,1999-01',
-    'M,DE,EUR,A,"Germany, euro",0.85,,,0.86',
     'M,DE,EUR,E,End of period,9,,,9',
+    'M,DE,EUR,A,"Germany, euro",0.85,,,0.86',
     'M,XM,EUR,A,Euro area,,,,0.86',
     'D,XM,EUR,A,Euro area,,0.87,,',
     'M,AR,ARS,A,Argentina,NaN,,,NaN',
@@ -147,4 +151,17 @@ test('parseMonthlySheet extracts Gold and Silver rates and validates units', () 
     () => parseMonthlySheet(buildPinkSheetEntries({ goldUnit: '($/mt)' })),
     /Unexpected Pink Sheet units/,
   );
+});
+
+test('an answer that lost much of the history does not replace the stored file', async (t) => {
+  const folder = await mkdtemp(join(tmpdir(), 'fx-series-'));
+  const path = join(folder, 'AAA.csv');
+  const rows = Array.from({ length: 40 }, (_, index) => ({ date: `20${String(index + 10)}-01-01`, value: 1 }));
+
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  await writeSeries(path, rows);
+  await assert.rejects(writeSeries(path, rows.slice(0, 30)), /the stored file stays/);
+  assert.equal((await readSeries(path)).length, 40);
+  await writeSeries(path, rows.slice(0, 39));
+  assert.equal((await readSeries(path)).length, 39);
 });

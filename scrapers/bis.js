@@ -144,8 +144,8 @@ async function saveFrequency(text, frequency, sourceId) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [file] = Object.values(unzipSync(await fetchBuffer(BULK_URL)));
-  const text = strFromU8(file);
+  const files = Object.entries(unzipSync(await fetchBuffer(BULK_URL)));
+  const text = strFromU8(files.find(([name]) => name.endsWith('.csv'))[1]);
 
   await saveFrequency(text, 'D', 'bis-daily');
   await saveFrequency(text, 'M', 'bis-monthly');

@@ -42,7 +42,10 @@ test('a drag zooms the chart of a currency, and the button resets it', async ({ 
 });
 
 test('the tooltip has the flags of the pair, also after a change of the base', async ({ page }) => {
-  await page.goto('/currency/eur/?base=IDR');
+  await page.goto('/currency/eur/');
+  await expect(page.locator('#chart .u-over')).toBeVisible();
+  await page.locator('#base').click();
+  await page.locator('.base-menu').getByText('Indonesian Rupiah', { exact: true }).click();
   await expect(page.locator('#chart .u-over')).toBeVisible();
   await dateAt(page, '#chart', 0.8);
   await expect(page.locator('.chart-tip')).toContainText('EUR/IDR');
@@ -97,8 +100,60 @@ test('another base stays in the address, and the way back to the default restore
 });
 
 test('the latest value stays when the history does not load', async ({ page }) => {
+  await page.goto('/currency/usd/');
+  await expect(page.locator('#chart .u-over')).toBeVisible();
+
+  const latest = await page.locator('#latest-value').textContent();
+
   await page.route('**/api/**', (route) => route.abort());
   await page.goto('/currency/idr/');
   await expect(page.locator('#chart-retry')).toBeVisible();
   await expect(page.locator('#latest-value')).toContainText(/\d/);
+  await page.goto('/currency/usd/');
+  await expect(page.locator('#chart-retry')).toBeVisible();
+  await expect(page.locator('#latest-value')).toHaveText(latest);
+  await expect(page.locator('#latest-pair')).toContainText('EUR');
+});
+
+test('the reset button goes away with the chart, and the address keeps a base without common dates', async ({
+  page,
+}) => {
+  await page.goto('/currency/dem/');
+  await expect(page.locator('#chart .u-over')).toBeVisible();
+  await drag(page, '#chart', 0.5, 0.8);
+  await expect(page.locator('#zoom-reset')).toBeVisible();
+  await page.locator('#base').fill('BTC');
+  await page.locator('.base-menu').getByText('Bitcoin', { exact: true }).click();
+  await expect(page.locator('#chart-message')).toBeVisible();
+  await expect(page.locator('#zoom-reset')).toBeHidden();
+  await expect(page).toHaveURL('/currency/dem/?base=BTC');
+});
+
+test('the axis of five years names every year', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.axisTexts = [];
+
+    const { fillText } = CanvasRenderingContext2D.prototype;
+
+    CanvasRenderingContext2D.prototype.fillText = function draw(text, ...others) {
+      window.axisTexts.push(String(text));
+      fillText.call(this, text, ...others);
+    };
+  });
+
+  for (const width of [860, 1100, 1300]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/currency/eur/');
+    await expect(page.locator('#chart .u-over')).toBeVisible();
+    await page.evaluate(() => {
+      window.axisTexts = [];
+    });
+    await page.locator('#ranges [data-range="5Y"]').click();
+    await expect(async () => {
+      const texts = await page.evaluate(() => window.axisTexts);
+      const years = new Set(texts.map((text) => text.match(/\b20\d\d$/)?.[0]).filter(Boolean));
+
+      expect(years.size).toBeGreaterThanOrEqual(4);
+    }).toPass();
+  }
 });

@@ -15,6 +15,22 @@ test('every listed currency has a local SVG with an explicit identity', () => {
   }
 });
 
+test('shared, retired, metal and crypto currencies have their own picture', () => {
+  const pictures = {
+    EUR: 'flags/EU',
+    XAF: 'central-african',
+    DEM: 'flags/DE',
+    XAU: 'gold',
+    BTC: 'bitcoin',
+    ETH: 'ethereum',
+    XDR: 'basket',
+  };
+
+  for (const [code, picture] of Object.entries(pictures)) {
+    assert.equal(currencyIcon(code), `/icons/currencies/${picture}.svg`);
+  }
+});
+
 test('unknown codes use a local fallback without accepting file paths or object properties', () => {
   for (const code of ['UNKNOWN', '../flags/US', 'constructor', '__proto__', '', null, undefined]) {
     assert.equal(currencyIcon(code), '/icons/currencies/currency.svg');

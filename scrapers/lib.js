@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 export const DATA_DIR = new URL('../data/', import.meta.url).pathname;
+const MIN_KEPT_SHARE = 0.95;
 export const USER_AGENT = 'fx.risanb.com open-data scraper (+https://github.com/risan/fx)';
 
 async function fetchWithRetries(url, { headers = {}, attempts = 4 }, read) {
@@ -76,7 +77,15 @@ export async function writeFileAtomic(path, content) {
   await rename(temporary, path);
 }
 
+// A source corrects its history, but it does not lose it, so far fewer rows are an incomplete answer. To accept a real
+// loss, delete the file first.
 export async function writeSeries(path, rows) {
+  const stored = await readSeries(path);
+
+  if (rows.length < stored.length * MIN_KEPT_SHARE) {
+    throw new Error(`${path}: ${rows.length} rows instead of ${stored.length}, so the stored file stays`);
+  }
+
   const sorted = [...rows].sort((a, b) => a.date.localeCompare(b.date));
   const body = sorted.map((row) => `${row.date},${row.value}`).join('\n');
   await writeFileAtomic(path, `date,value\n${body}\n`);

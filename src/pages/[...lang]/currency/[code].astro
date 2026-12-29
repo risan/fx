@@ -21,6 +21,11 @@ const sourceMetadata = Object.fromEntries(sources.map(({ id, name, official }) =
 const hasRates = hasRatesFile(currency.code);
 const recentRows = hasRates ? readRateRows(currency.code).slice(-30).reverse() : [];
 const defaultBase = currency.code === 'USD' ? 'EUR' : 'USD';
+// USD has no rates of its own, so its page shows it against the euro.
+const euro = currencies.find((candidate) => candidate.code === 'EUR');
+const latest = currency.code === 'USD'
+  ? { value: 1 / euro.latest.value, date: euro.latest.date, official: euro.official }
+  : { ...currency.latest, official: currency.official };
 const range = currency.start ? `${formatDate(currency.start, locale)} – ${formatDate(currency.end, locale)}` : '–';
 const title = m.currency_title({ code: currency.code, name: currency.name });
 const RANGES = [
@@ -51,7 +56,7 @@ const notice = {
 
 <Base crumb={currency.code}
   title={title}
-  description={m.currency_description({ name: currency.name, code: currency.code, start: currency.start ?? '', end: currency.end ?? '' })}
+  description={currency.start ? m.currency_description({ name: currency.name, code: currency.code, start: currency.start, end: currency.end }) : undefined}
   section="currencies"
 >
   <h1 class="page-title currency-title">
@@ -80,11 +85,11 @@ const notice = {
 
   <dl class="figures">
     <div>
-      <dt>{m.latest_value()} <span id="latest-date">{m.as_of({ date: formatDate(currency.latest.date, locale) })}</span></dt>
+      <dt>{m.latest_value()} <span id="latest-date">{m.as_of({ date: formatDate(latest.date, locale) })}</span></dt>
       <dd>
-        <span class="mono" id="latest-value">{formatRate(currency.latest.value, locale)}</span>{' '}
-        <span id="latest-pair" class="muted small">{m.rate_per({ code: currency.code, base: 'USD' })}</span>{' '}
-        <span id="latest-status" hidden={currency.official} class="tag tag-stale" title={m.unofficial_hint()}>{m.unofficial()}</span>
+        <span class="mono" id="latest-value">{formatRate(latest.value, locale)}</span>{' '}
+        <span id="latest-pair" class="muted small">{m.rate_per({ code: currency.code, base: defaultBase })}</span>{' '}
+        <span id="latest-status" hidden={latest.official} class="tag tag-stale" title={m.unofficial_hint()}>{m.unofficial()}</span>
       </dd>
     </div>
     <div><dt>{m.col_kind()}</dt><dd><span class={`tag tag-type type-${KIND_TONES[currency.kind]}`}>{kindLabels()[currency.kind]}</span></dd></div>
@@ -297,6 +302,7 @@ const notice = {
   const chartElement = document.querySelector('#chart');
   const message = document.querySelector('#chart-message');
   const retryButton = document.querySelector('#chart-retry');
+  const zoomReset = document.querySelector('#zoom-reset');
   const provenance = document.querySelector('#chart-provenance');
   const availableBases = new Set(JSON.parse(root.dataset.currencyCodes));
   const baseState = { value: defaultBase };
@@ -357,10 +363,18 @@ const notice = {
     return label.length > 10 ? compactAxis.format(tick) : label;
   }
 
-  function drawChart() {
+  function removeChart() {
     clearTimeout(tooltipTimer);
     chart?.destroy();
     chart = null;
+    zoomReset.hidden = true;
+  }
+
+  // A month is one point, on its first day, but it holds values up to its last one.
+  const endOf = ({ quote, base }) => secondsOf(quote.endDate > base.endDate ? quote.endDate : base.endDate);
+
+  function drawChart() {
+    removeChart();
 
     const cutoff = cutoffDate(range);
     const visible = cutoff ? points.filter(({ date }) => date >= cutoff) : points;
@@ -369,11 +383,14 @@ const notice = {
     const legs = [code, baseState.value];
     const breaks = legs.flatMap((leg) => seriesBreaks[leg] ?? []).map(secondsOf);
 
+    let previousEnd;
+
     for (const observation of visible) {
       const time = secondsOf(observation.date);
       const previous = times.at(-1);
       const monthly = [observation.base, observation.quote].some((leg) => leg.kind === 'monthly-value');
-      const unitBreak = breaks.some((boundary) => previous < boundary && time >= boundary);
+      const end = endOf(observation);
+      const unitBreak = breaks.some((boundary) => previousEnd < boundary && end >= boundary);
 
       if (unitBreak || time - previous > (monthly ? 45 : 10) * 86400) {
         times.push((previous + time) / 2);
@@ -382,6 +399,7 @@ const notice = {
 
       times.push(time);
       values.push(observation.value);
+      previousEnd = end;
     }
 
     const axis = { stroke: cssColor('--muted'), grid: { stroke: cssColor('--rule'), width: 1 }, ticks: { stroke: cssColor('--rule'), width: 1 } };
@@ -403,7 +421,7 @@ const notice = {
     );
     tooltip.hidden = true;
     chartElement.append(tooltip);
-    attachZoomReset(chart, document.querySelector('#zoom-reset'), drawChart);
+    attachZoomReset(chart, zoomReset, drawChart);
 
     // A finger has no hover: the tooltip follows it, and goes away by itself.
     for (const type of ['pointerdown', 'pointermove']) {
@@ -544,8 +562,7 @@ const notice = {
   }
 
   function showMessage(text, canRetry = false) {
-    chart?.destroy();
-    chart = null;
+    removeChart();
     points = [];
 
     // The page is built with the latest value, so it stays while the base is the default.
@@ -609,18 +626,18 @@ const notice = {
     updateRangeButtons();
     showLatest(base, quote, baseSeries);
     drawChart();
+  }
 
-    const params = new URLSearchParams(location.search);
+  function saveBase() {
+    const url = new URL(location.href);
 
-    if (base === defaultBase) {
-      params.delete('base');
+    if (baseState.value === defaultBase) {
+      url.searchParams.delete('base');
     } else {
-      params.set('base', base);
+      url.searchParams.set('base', baseState.value);
     }
 
-    // URLSearchParams has no `size` before Safari 17.
-    const query = params.toString();
-    history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}`);
+    history.replaceState(null, '', url);
   }
 
   root.addEventListener('basechange', (event) => {
@@ -628,6 +645,7 @@ const notice = {
 
     if (availableBases.has(requested)) {
       baseState.value = requested;
+      saveBase();
       update();
     }
   });
