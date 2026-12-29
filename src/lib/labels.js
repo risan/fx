@@ -11,7 +11,6 @@ export const kindLabels = () => ({
 
 export const frequencyLabels = () => ({
   daily: m.freq_daily(),
-  weekly: m.freq_weekly(),
   monthly: m.freq_monthly(),
 });
 

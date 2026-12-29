@@ -9,9 +9,8 @@ const CSV_HEADER = 'date,value,source';
 const VALID_KINDS = new Set(['fiat', 'retired', 'metal', 'crypto', 'sdr']);
 const CRYPTO_CODES = new Set(['BTC', 'ETH']);
 const CRYPTO_SOURCE = 'coinmetrics';
-const FRANKFURTER_MIGRATION_DAYS = 7;
+const MAX_JUMP_GAP_DAYS = 7;
 const MAX_DAILY_RATIO = 10;
-const UNOFFICIAL_BASELINE_SOURCES = new Set(['market', 'yahoo']);
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function validDate(value) {
@@ -294,8 +293,7 @@ function validateBaseline(currentByCode, rowsByCode, baselineCurrencies, sources
       errors.push(`${baseline.code}: lost more than 1% of the previous series`);
     }
 
-    if (baseline.observations && current.start > baseline.start && baseline.kind !== 'retired' && current.kind !== 'retired'
-        && !UNOFFICIAL_BASELINE_SOURCES.has(baseline.latest.source)) {
+    if (baseline.observations && current.start > baseline.start && baseline.kind !== 'retired' && current.kind !== 'retired') {
       errors.push(`${baseline.code}: oldest observation moved from ${baseline.start} to ${current.start}`);
     }
 
@@ -305,11 +303,8 @@ function validateBaseline(currentByCode, rowsByCode, baselineCurrencies, sources
     }
 
     const regressionDays = dayDifference(current.end, baseline.end);
-    const frankfurterMigration = current.latest?.source === 'frankfurter'
-      && UNOFFICIAL_BASELINE_SOURCES.has(baseline.latest?.source)
-      && regressionDays <= FRANKFURTER_MIGRATION_DAYS;
 
-    if (current.kind !== 'retired' && !frankfurterMigration) {
+    if (current.kind !== 'retired') {
       errors.push(`${baseline.code}: end date regressed by ${regressionDays} days from ${baseline.end} to ${current.end}`);
     }
   }
@@ -326,18 +321,10 @@ function validateNewDailyContinuity(baseline, rows, sourcesById, errors) {
 
     const gap = dayDifference(previous.date, row.date);
 
-    if (!hasComparedDailyRow || gap <= FRANKFURTER_MIGRATION_DAYS) {
+    if (!hasComparedDailyRow || gap <= MAX_JUMP_GAP_DAYS) {
       const ratio = relativeRatio(previous.value, row.value);
-      const sypRedenomination = !hasComparedDailyRow
-        && baseline.code === 'SYP'
-        && baseline.latest.source === 'market'
-        && row.source === 'frankfurter'
-        && row.date === baseline.end
-        && row.date > '2026-01-07'
-        && ratio >= 50
-        && ratio <= 150;
 
-      if (ratio >= MAX_DAILY_RATIO && !sypRedenomination) {
+      if (ratio >= MAX_DAILY_RATIO) {
         errors.push(`${baseline.code}: daily jump ${ratio.toFixed(2)}x from ${previous.date} (${previous.value}) to ${row.date} (${row.value})`);
       }
     }

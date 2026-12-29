@@ -44,7 +44,6 @@
   "currency_description": "History of the {name} ({code}) exchange rate against any currency, from {start} to {end}.",
   "frequency_label": "Frequency",
   "freq_daily": "Daily",
-  "freq_weekly": "Weekly",
   "freq_monthly": "Monthly",
   "data_range": "Data range",
   "latest_value": "Latest value",
