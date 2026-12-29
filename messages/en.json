@@ -11,6 +11,7 @@
   "theme_system": "System",
   "theme_light": "Light",
   "theme_dark": "Dark",
+  "home_page_title": "Exchange Rates, Current and Historical",
   "home_title": "Exchange rates of every currency",
   "home_lede": "Daily and historical rates for national and retired currencies, the SDR, metals, and crypto, in any base.",
   "search_label": "Search currencies",
