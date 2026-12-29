@@ -18,11 +18,11 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: npm
@@ -31,43 +31,72 @@ jobs:
         run: npm ci
 
       - name: Test scrapers and merge
+        id: test
         run: npm test
 
-      # Each source runs even when an earlier one failed; a failed step shows red and fails the run.
+      # Each source runs even when an earlier one failed or hung. A failed step fails the run, but the data of the other
+      # sources is published.
       - name: BIS
         id: bis
         if: success() || failure()
+        timeout-minutes: 4
         run: node scrapers/bis.js
 
       - name: ECB
         id: ecb
         if: success() || failure()
+        timeout-minutes: 4
         run: node scrapers/ecb.js
 
       - name: Coin Metrics
         id: coinmetrics
         if: success() || failure()
+        timeout-minutes: 4
         run: node scrapers/coinmetrics.js
 
       - name: IMF metals
         id: imf
         if: success() || failure()
+        timeout-minutes: 4
         run: node scrapers/imf.js
 
       - name: World Bank metals
         id: worldbank
         if: success() || failure()
+        timeout-minutes: 4
         run: node scrapers/worldbank.js
 
       - name: IMF daily
         id: imf-daily
         if: success() || failure()
+        timeout-minutes: 4
         run: node scrapers/imf-daily.js
 
       - name: Frankfurter references
         id: frankfurter
         if: success() || failure()
+        timeout-minutes: 4
         run: node scrapers/frankfurter.js
+
+      # A source that stopped halfway leaves some new files next to old ones. The two that are not here, IMF daily and
+      # Frankfurter, add to their files and write each one only when it is good.
+      - name: Put back the files of a failed source
+        if: success() || failure()
+        run: |
+          restore() {
+            if [ "$1" != success ]; then
+              git restore "data/sources/$2"
+              git clean -fdq "data/sources/$2"
+            fi
+          }
+
+          restore "${{ steps.bis.outcome }}" bis-daily
+          restore "${{ steps.bis.outcome }}" bis-monthly
+          restore "${{ steps.ecb.outcome }}" ecb
+          restore "${{ steps.coinmetrics.outcome }}" coinmetrics
+          restore "${{ steps.imf.outcome }}" imf-monthly
+          restore "${{ steps.worldbank.outcome }}" worldbank-monthly
+          find data -name '*.tmp' -delete
 
       - name: Merge
         id: merge
@@ -80,17 +109,26 @@ jobs:
         run: npm run validate
 
       - name: Commit data
-        if: success() && steps.validate.outcome == 'success'
+        if: (success() || failure()) && steps.test.outcome == 'success' && steps.validate.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
+
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0
           fi
+
           git commit -m "Update data $(date -u +%Y-%m-%d)"
+
+          # When main changed during the run, this fails: the data was checked with the old code. The next run brings it.
           git push
+
+      - name: Check that every series is recent
+        id: fresh
+        if: (success() || failure()) && steps.merge.outcome == 'success'
+        run: node scripts/validate.js --freshness
 
       - name: Summary
         if: always()
@@ -107,4 +145,5 @@ jobs:
             echo "| Frankfurter references | ${{ steps.frankfurter.outcome }} |"
             echo "| Merge | ${{ steps.merge.outcome }} |"
             echo "| Validation | ${{ steps.validate.outcome }} |"
+            echo "| Recent values | ${{ steps.fresh.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"

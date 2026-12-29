@@ -2,12 +2,11 @@ import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 export const DATA_DIR = new URL('../data/', import.meta.url).pathname;
+const MIN_KEPT_SHARE = 0.95;
 export const USER_AGENT = 'fx.risanb.com open-data scraper (+https://github.com/risan/fx)';
 
-export async function fetchText(url, { headers = {}, attempts = 4 } = {}) {
-  let lastError;
-
-  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+async function fetchWithRetries(url, { headers = {}, attempts = 4 }, read) {
+  for (let attempt = 1; ; attempt += 1) {
     try {
       const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT, ...headers }, signal: AbortSignal.timeout(90000) });
 
@@ -19,40 +18,21 @@ export async function fetchText(url, { headers = {}, attempts = 4 } = {}) {
         throw new Error(`HTTP ${response.status} for ${url}`);
       }
 
-      return await response.text();
+      return await read(response);
     } catch (error) {
-      lastError = error;
+      if (attempt === attempts) {
+        throw error;
+      }
+
       await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
     }
   }
-
-  throw lastError;
 }
 
-export async function fetchBuffer(url, { headers = {}, attempts = 4 } = {}) {
-  let lastError;
+export const fetchText = (url, options = {}) => fetchWithRetries(url, options, (response) => response.text());
 
-  for (let attempt = 1; attempt <= attempts; attempt += 1) {
-    try {
-      const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT, ...headers }, signal: AbortSignal.timeout(90000) });
-
-      if (response.status === 404) {
-        return null;
-      }
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status} for ${url}`);
-      }
-
-      return Buffer.from(await response.arrayBuffer());
-    } catch (error) {
-      lastError = error;
-      await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
-    }
-  }
-
-  throw lastError;
-}
+export const fetchBuffer = (url, options = {}) =>
+  fetchWithRetries(url, options, async (response) => Buffer.from(await response.arrayBuffer()));
 
 export function parseCsv(text) {
   const lines = text.trim().split(/\r?\n/);
@@ -64,7 +44,7 @@ export function parseCsv(text) {
   });
 }
 
-function splitCsvLine(line) {
+export function splitCsvLine(line) {
   const cells = [];
   let current = '';
   let quoted = false;
@@ -97,7 +77,15 @@ export async function writeFileAtomic(path, content) {
   await rename(temporary, path);
 }
 
+// A source corrects its history, but it does not lose it, so far fewer rows are an incomplete answer. To accept a real
+// loss, delete the file first.
 export async function writeSeries(path, rows) {
+  const stored = await readSeries(path);
+
+  if (rows.length < stored.length * MIN_KEPT_SHARE) {
+    throw new Error(`${path}: ${rows.length} rows instead of ${stored.length}, so the stored file stays`);
+  }
+
   const sorted = [...rows].sort((a, b) => a.date.localeCompare(b.date));
   const body = sorted.map((row) => `${row.date},${row.value}`).join('\n');
   await writeFileAtomic(path, `date,value\n${body}\n`);

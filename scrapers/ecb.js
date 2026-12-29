@@ -20,7 +20,12 @@ export function toUsdSeries(rows) {
     perEurByCurrency.set(row.CURRENCY, series);
   }
 
-  const usdPerEur = perEurByCurrency.get('USD') ?? new Map();
+  const usdPerEur = perEurByCurrency.get('USD');
+
+  if (!usdPerEur) {
+    throw new Error('The ECB answer has no USD rates');
+  }
+
   const result = new Map();
   result.set('EUR', [...usdPerEur].map(([date, usd]) => ({ date, value: roundRate(1 / usd) })));
 

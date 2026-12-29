@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseRateCsv, validateSnapshot } from './validate.js';
+import { parseRateCsv, staleSeries, validateSnapshot } from './validate.js';
 
 const SOURCES = [
   { id: 'bis-daily', name: 'BIS daily', url: 'https://example.test/bis', official: true, frequency: 'daily' },
   { id: 'coinmetrics', name: 'Coin Metrics', url: 'https://example.test/coinmetrics', official: false, frequency: 'daily' },
   { id: 'frankfurter', name: 'Frankfurter', url: 'https://example.test/frankfurter', official: false, frequency: 'daily' },
-  { id: 'market', name: 'Market feed', url: 'https://example.test/market', official: false, frequency: 'daily' },
   { id: 'bis-monthly', name: 'BIS monthly', url: 'https://example.test/bis-monthly', official: true, frequency: 'monthly' },
 ];
 
@@ -105,44 +104,31 @@ test('rejects an official Coin Metrics registry entry and future observations', 
   assert.match(result.errors.join('\n'), /future date 2026-12-21/);
 });
 
-test('rejects dropped series and stale regressions except short Frankfurter migrations and retired series', () => {
+test('rejects dropped series and end regressions, except of retired series', () => {
   const old = [
     {
       code: 'AAA', name: 'AAA', kind: 'fiat', start: '2020-01-01', end: '2026-12-20',
-      latest: { date: '2026-12-20', value: 100, source: 'market' }, frequency: 'daily', sources: ['market'], official: false,
+      latest: { date: '2026-12-20', value: 100, source: 'bis-daily' }, frequency: 'daily', sources: ['bis-daily'], official: true,
     },
     {
       code: 'BBB', name: 'BBB', kind: 'retired', start: '1950-01-01', end: '2026-12-20',
-      latest: { date: '2026-12-20', value: 2, source: 'market' }, frequency: 'daily', sources: ['market'], official: false,
+      latest: { date: '2026-12-20', value: 2, source: 'bis-daily' }, frequency: 'daily', sources: ['bis-daily'], official: true,
     },
   ];
+  const current = [{ date: '2026-12-18', value: 100, source: 'bis-daily' }];
+  const retired = [{ date: '2020-01-01', value: 2, source: 'bis-monthly' }];
   const result = validateSnapshot({
-    rates: new Map([
-      ['AAA', csv([{ date: '2026-12-18', value: 100, source: 'frankfurter' }])],
-      ['BBB', csv([{ date: '2020-01-01', value: 2, source: 'bis-monthly' }])],
-    ]),
-    currencies: [
-      currencyFor('AAA', [{ date: '2026-12-18', value: 100, source: 'frankfurter' }]),
-      currencyFor('BBB', [{ date: '2020-01-01', value: 2, source: 'bis-monthly' }], SOURCES, 'retired'),
-    ],
+    rates: new Map([['AAA', csv(current)], ['BBB', csv(retired)]]),
+    currencies: [currencyFor('AAA', current), currencyFor('BBB', retired, SOURCES, 'retired')],
     sources: SOURCES,
     baselineCurrencies: old,
   });
 
-  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.errors, ['AAA: end date regressed by 2 days from 2026-12-20 to 2026-12-18']);
 
   const missing = validateSnapshot({ rates: new Map(), currencies: [], sources: SOURCES, baselineCurrencies: old });
   assert.match(missing.errors.join('\n'), /dropped baseline series AAA/);
   assert.match(missing.errors.join('\n'), /dropped baseline series BBB/);
-
-  const tooStaleRows = [{ date: '2026-12-12', value: 100, source: 'frankfurter' }];
-  const tooStale = validateSnapshot({
-    rates: new Map([['AAA', csv(tooStaleRows)]]),
-    currencies: [currencyFor('AAA', tooStaleRows)],
-    sources: SOURCES,
-    baselineCurrencies: [old[0]],
-  });
-  assert.match(tooStale.errors.join('\n'), /end date regressed by 8 days/);
 });
 
 test('rejects new tenfold daily jumps and reversals after the baseline end date', () => {
@@ -153,38 +139,12 @@ test('rejects new tenfold daily jumps and reversals after the baseline end date'
   const result = snapshot(rows, {
     baselineCurrencies: [{
       code: 'AAA', name: 'AAA', kind: 'fiat', start: '2020-01-01', end: '2026-12-20',
-      latest: { date: '2026-12-20', value: 100, source: 'market' }, frequency: 'daily', sources: ['market'], official: false,
+      latest: { date: '2026-12-20', value: 100, source: 'frankfurter' }, frequency: 'daily', sources: ['frankfurter'], official: false,
     }],
     today: '2026-12-22',
   });
 
   assert.equal(result.errors.filter((error) => /daily jump/.test(error)).length, 2);
-});
-
-test('allows only the dated same-day SYP Frankfurter redenomination comparison', () => {
-  const check = (date, oldValue, newValue, source = 'frankfurter') => {
-    const rows = [{ date, value: newValue, source }];
-    const baseline = [{
-      code: 'SYP', name: 'Syrian Pound', kind: 'fiat', start: '1950-01-01', end: date,
-      latest: { date, value: oldValue, source: 'market' }, frequency: 'daily', sources: ['market'], official: false,
-    }];
-
-    return validateSnapshot({
-      rates: new Map([['SYP', csv(rows)]]),
-      currencies: [currencyFor('SYP', rows)],
-      sources: SOURCES,
-      baselineCurrencies: baseline,
-      today: '2026-12-20',
-    });
-  };
-
-  const result = check('2026-12-20', 10000, 100);
-
-  assert.deepEqual(result.errors, []);
-
-  assert.match(check('2026-12-20', 10000, 50).errors.join('\n'), /SYP: daily jump 200.00x/);
-  assert.match(check('2026-01-07', 10000, 100).errors.join('\n'), /SYP: daily jump 100.00x/);
-  assert.match(check('2026-12-20', 10000, 100, 'market').errors.join('\n'), /SYP: daily jump 100.00x/);
 });
 
 test('snapshot checks catch historical spikes, obsolete codes and wrong Syrian units without Git', () => {
@@ -198,4 +158,18 @@ test('snapshot checks catch historical spikes, obsolete codes and wrong Syrian u
     const invalid = snapshot([{ date: '2026-02-12', value: 11059, source: 'frankfurter' }], { code });
     assert.match(invalid.errors.join(' '), /invalid unit or lifetime/);
   }
+});
+
+test('a series is stale after 14 days, a crypto one after 4, and a retired one never', () => {
+  const currencies = [
+    { code: 'AAA', kind: 'fiat', end: '2026-12-15' },
+    { code: 'BBB', kind: 'fiat', end: '2026-12-14' },
+    { code: 'BTC', kind: 'crypto', end: '2026-12-24' },
+    { code: 'DEM', kind: 'retired', end: '2001-12-31' },
+  ];
+
+  assert.deepEqual(staleSeries(currencies, '2026-12-29'), [
+    'BBB: last observation 2026-12-14 exceeds 14 days',
+    'BTC: last observation 2026-12-24 exceeds 4 days',
+  ]);
 });

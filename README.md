@@ -72,7 +72,7 @@ This site, [saham-id](https://github.com/risan/saham-id) and [reksadana-id](http
 
 - `src/styles/global.css`: colors, type, spacing and controls.
 - `src/styles/grid.css`: the explorer, from its sticky toolbar and table head to the cards on a phone.
-- `src/lib/use-grid.js` and `src/lib/sparkline-geometry.js`.
+- `src/lib/use-grid.js`, `src/lib/sparkline-geometry.js` and `src/lib/chart-tools.js`, and `scripts/sitemap.js`.
 - `playwright.config.js`, `e2e/fixtures.js` and `e2e/grid.spec.js`: the browser tests that the three have in common.
 - `GridIntro.vue`, `StatStrip.vue`, `SegFilter.vue`, `SortPicker.vue`, `GridSelect.vue`, `GridPager.vue`, `SortButton.vue` and `Sparkline.vue` in `src/components`.
 
@@ -96,7 +96,7 @@ npm run merge               # Rebuild per-code CSVs and the catalogue
 npm run validate            # Verify against the last Git commit before publication
 ```
 
-The [workflow](.github/workflows/update.yml) runs at 04:20 and 16:20 UTC. Every feed gets an attempt. A failed test, source, merge or validation prevents the data commit. The update pauses if live crypto is more than four days old or another active series is more than fourteen days old. The build also validates the snapshot without needing Git. After a failure, inspect the source outcome and affected rows before retrying. Do not bypass the gate or replace missing observations with yesterday's rate.
+The [workflow](.github/workflows/update.yml) runs at 04:20 and 16:20 UTC. Every feed gets an attempt. A failed test, merge or validation prevents the data commit. A failed source does not: its last good files stay, the other sources are published, and the run ends red. The run also ends red, after the commit, when live crypto is more than four days old or another active series is more than fourteen days old. The build also validates the snapshot without needing Git. After a failure, inspect the source outcome and affected rows before retrying. Do not bypass the gate or replace missing observations with yesterday's rate.
 
 Every pull request to `main`, and every merge, runs the lint, the format check, the tests, a full build and the browser tests ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
 
@@ -104,10 +104,10 @@ Every pull request to `main`, and every merge, runs the lint, the format check, 
 
 - For the same daily date, BIS wins, followed by ECB, IMF representative rates and Frankfurter. The IMF SDR table reports XDR per USD directly. Coin Metrics is the only accepted crypto feed.
 - Before the first daily month, prefer BIS monthly, then IMF and World Bank. Monthly snapshots remain available in the input files even when daily rows supersede them.
-- Frankfurter v2 supplies calculated institutional blends and pegs in units per USD. The updater checks recent matching dates against named contributors without republishing their individual quotes. It refreshes at least 45 days each run. ARS, BAM, MKD and RSD receive calculated quotes from November 2026 on dates without an official observation. Use `npm run scrape:frankfurter -- --full` for the full backfill, also scheduled on the first of the month.
+- Frankfurter v2 supplies calculated institutional blends and pegs in units per USD. The updater checks recent matching dates against named contributors without republishing their individual quotes. It refreshes at least 45 days each run. A currency that is stale or diverges from its contributors keeps its last good file; the others are updated, and the step fails. ALL, ARS, BAM, MKD and RSD receive calculated quotes from November 2026 on dates without an official observation. Use `npm run scrape:frankfurter -- --full` for the full backfill, also scheduled on the first of the month.
 - Gold and silver are troy ounces per USD. Monthly World Bank history begins in January 1960. Daily calculated references begin on 19 February 1991. They can diverge from London spot prices, especially when only one contributor is available. Yahoo futures and the old market feed have been removed from the active dataset.
-- [Currency boundaries](scrapers/validity.js) apply across feeds. SLL restores old leones from the BIS backcast using 1,000 old leones per new leone. ZWL displays the 2019 currency regime through 4 April 2024. Earlier Zimbabwe histories remain in BIS source files. Retired euro currencies use BIS euro history and the irrevocable conversion rates.
-- [Syrian pound reform](https://sana.sy/en/syria/2286703/) exchanged 100 old pounds for one new pound. SYP retains the units of each period and omits mixed observations on January 1–6, 2026. KPW, IRR and YER can reflect different markets. IQD, LRD and ZMW have unresolved historical scale changes. Consult `breaks` before comparing across these dates.
+- [Currency boundaries](scrapers/validity.js) apply across feeds. SLL restores old leones from the BIS backcast using 1,000 old leones per new leone. ZWL displays the 2019 currency regime through 4 April 2024. Earlier Zimbabwe histories remain in BIS source files. Retired euro currencies, BGN included, use BIS euro history and the irrevocable conversion rates. Frankfurter is not used for STD before April 2009 or SSP before November 2021, where it is far from BIS monthly averages, nor for five wrong SLL values.
+- [Syrian pound reform](https://sana.sy/en/syria/2286703/) exchanged 100 old pounds for one new pound. SYP retains the units of each period and omits mixed observations on January 1–6, 2026. KPW, IRR and YER can reflect different markets. SYP also changes from the BIS official rate to a market reference on 7 July 1998. IQD, LRD and ZMW have unresolved historical scale changes. Consult `breaks` before comparing across these dates.
 
 ## Deployment
 

@@ -1,7 +1,7 @@
 // World Bank Commodity Price Data (Pink Sheet), CC BY 4.0: monthly average gold and silver prices in nominal
 // USD per troy ounce, from 1960. Stored as units per 1 USD like every other series.
 import { join } from 'node:path';
-import { inflateRawSync } from 'node:zlib';
+import { strFromU8, unzipSync } from 'fflate';
 import { fetchBuffer, fetchText, roundRate, sourceDir, writeSeries } from './lib.js';
 
 const PAGE_URL = 'https://www.worldbank.org/en/research/commodity-markets';
@@ -28,55 +28,6 @@ export function extractPinkSheetUrl(html) {
   return match[0].replace(/&amp;/g, '&');
 }
 
-export function unzipEntries(buf) {
-  let eocdOffset = -1;
-  const minOffset = Math.max(0, buf.length - 65557);
-
-  for (let offset = buf.length - 22; offset >= minOffset; offset -= 1) {
-    if (buf.readUInt32LE(offset) === 0x06054b50) {
-      eocdOffset = offset;
-      break;
-    }
-  }
-
-  if (eocdOffset < 0) {
-    throw new Error('Invalid ZIP file: end of central directory not found');
-  }
-
-  const totalEntries = buf.readUInt16LE(eocdOffset + 10);
-  const centralDirOffset = buf.readUInt32LE(eocdOffset + 16);
-  const entries = new Map();
-  let pos = centralDirOffset;
-
-  for (let index = 0; index < totalEntries; index += 1) {
-    if (buf.readUInt32LE(pos) !== 0x02014b50) {
-      throw new Error('Invalid ZIP file: bad central directory header');
-    }
-
-    const method = buf.readUInt16LE(pos + 10);
-    const compressedSize = buf.readUInt32LE(pos + 20);
-    const nameLength = buf.readUInt16LE(pos + 28);
-    const extraLength = buf.readUInt16LE(pos + 30);
-    const commentLength = buf.readUInt16LE(pos + 32);
-    const localOffset = buf.readUInt32LE(pos + 42);
-    const name = buf.subarray(pos + 46, pos + 46 + nameLength).toString('utf8');
-    pos += 46 + nameLength + extraLength + commentLength;
-
-    const localNameLength = buf.readUInt16LE(localOffset + 26);
-    const localExtraLength = buf.readUInt16LE(localOffset + 28);
-    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
-    const compressed = buf.subarray(dataStart, dataStart + compressedSize);
-
-    if (method === 0) {
-      entries.set(name, compressed);
-    } else if (method === 8) {
-      entries.set(name, inflateRawSync(compressed));
-    }
-  }
-
-  return entries;
-}
-
 function parseSharedStrings(xml) {
   const strings = [];
 
@@ -94,15 +45,15 @@ function parseSharedStrings(xml) {
 }
 
 function resolveMonthlySheetPath(entries) {
-  const workbookBuf = entries.get('xl/workbook.xml');
-  const relsBuf = entries.get('xl/_rels/workbook.xml.rels');
+  const workbookBuf = entries['xl/workbook.xml'];
+  const relsBuf = entries['xl/_rels/workbook.xml.rels'];
 
   if (!workbookBuf || !relsBuf) {
     throw new Error('Missing workbook metadata in Pink Sheet xlsx');
   }
 
-  const workbookXml = workbookBuf.toString('utf8');
-  const relsXml = relsBuf.toString('utf8');
+  const workbookXml = strFromU8(workbookBuf);
+  const relsXml = strFromU8(relsBuf);
   let targetId = null;
 
   for (const match of workbookXml.matchAll(/<sheet\b[^>]*>/g)) {
@@ -187,15 +138,15 @@ function parseRows(sheetXml, sharedStrings) {
 
 export function parseMonthlySheet(entries) {
   const sheetPath = resolveMonthlySheetPath(entries);
-  const sheetBuf = entries.get(sheetPath);
+  const sheetBuf = entries[sheetPath];
 
   if (!sheetBuf) {
     throw new Error(`Missing worksheet ${sheetPath} in Pink Sheet xlsx`);
   }
 
-  const sharedBuf = entries.get('xl/sharedStrings.xml');
-  const sharedStrings = sharedBuf ? parseSharedStrings(sharedBuf.toString('utf8')) : [];
-  const rows = parseRows(sheetBuf.toString('utf8'), sharedStrings);
+  const sharedBuf = entries['xl/sharedStrings.xml'];
+  const sharedStrings = sharedBuf ? parseSharedStrings(strFromU8(sharedBuf)) : [];
+  const rows = parseRows(strFromU8(sheetBuf), sharedStrings);
   let headerRow = null;
   let goldCol = null;
   let silverCol = null;
@@ -282,7 +233,7 @@ async function main() {
     throw new Error(`Could not download ${xlsxUrl}`);
   }
 
-  const series = parseMonthlySheet(unzipEntries(buffer));
+  const series = parseMonthlySheet(unzipSync(buffer));
   const folder = sourceDir('worldbank-monthly');
 
   for (const [code, rows] of series) {

@@ -10,6 +10,8 @@ const props = defineProps({
   // The code that the clear button goes back to.
   defaultBase: { type: String, default: 'USD' },
   labels: { type: Object, required: true },
+  // The edge of the field that the menu lines up with, because the menu is wider.
+  align: { type: String, default: 'start' },
 });
 const base = defineModel({ type: String, required: true });
 const open = ref(false);
@@ -76,7 +78,13 @@ function clear() {
         </ComboboxTrigger>
       </ComboboxAnchor>
       <ComboboxPortal>
-        <ComboboxContent class="combo-menu base-menu" position="popper" :side-offset="5" :collision-padding="8">
+        <ComboboxContent
+          class="combo-menu base-menu"
+          position="popper"
+          :align="align"
+          :side-offset="5"
+          :collision-padding="8"
+        >
           <div v-if="!matches.length" class="combo-empty" role="status">{{ labels.empty }}</div>
           <CurrencyOption
             v-for="currency in matches"

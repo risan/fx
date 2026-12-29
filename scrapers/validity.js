@@ -5,7 +5,6 @@ import { EURO_LEGACY } from './bis.js';
 export const RETIRED = new Map([
   ...EURO_LEGACY.map(({ code, adopted }) => [code, adopted]),
   ['ANG', '2025-03-31'],
-  ['BGN', '2026-01-01'],
   ['CUC', '2021-01-01'],
   ['MRO', '2018-01-01'],
   ['SLL', '2022-07-01'],

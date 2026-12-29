@@ -9,9 +9,8 @@ const CSV_HEADER = 'date,value,source';
 const VALID_KINDS = new Set(['fiat', 'retired', 'metal', 'crypto', 'sdr']);
 const CRYPTO_CODES = new Set(['BTC', 'ETH']);
 const CRYPTO_SOURCE = 'coinmetrics';
-const FRANKFURTER_MIGRATION_DAYS = 7;
+const MAX_JUMP_GAP_DAYS = 7;
 const MAX_DAILY_RATIO = 10;
-const UNOFFICIAL_BASELINE_SOURCES = new Set(['market', 'yahoo']);
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function validDate(value) {
@@ -294,8 +293,7 @@ function validateBaseline(currentByCode, rowsByCode, baselineCurrencies, sources
       errors.push(`${baseline.code}: lost more than 1% of the previous series`);
     }
 
-    if (baseline.observations && current.start > baseline.start && baseline.kind !== 'retired' && current.kind !== 'retired'
-        && !UNOFFICIAL_BASELINE_SOURCES.has(baseline.latest.source)) {
+    if (baseline.observations && current.start > baseline.start && baseline.kind !== 'retired' && current.kind !== 'retired') {
       errors.push(`${baseline.code}: oldest observation moved from ${baseline.start} to ${current.start}`);
     }
 
@@ -305,11 +303,8 @@ function validateBaseline(currentByCode, rowsByCode, baselineCurrencies, sources
     }
 
     const regressionDays = dayDifference(current.end, baseline.end);
-    const frankfurterMigration = current.latest?.source === 'frankfurter'
-      && UNOFFICIAL_BASELINE_SOURCES.has(baseline.latest?.source)
-      && regressionDays <= FRANKFURTER_MIGRATION_DAYS;
 
-    if (current.kind !== 'retired' && !frankfurterMigration) {
+    if (current.kind !== 'retired') {
       errors.push(`${baseline.code}: end date regressed by ${regressionDays} days from ${baseline.end} to ${current.end}`);
     }
   }
@@ -326,18 +321,10 @@ function validateNewDailyContinuity(baseline, rows, sourcesById, errors) {
 
     const gap = dayDifference(previous.date, row.date);
 
-    if (!hasComparedDailyRow || gap <= FRANKFURTER_MIGRATION_DAYS) {
+    if (!hasComparedDailyRow || gap <= MAX_JUMP_GAP_DAYS) {
       const ratio = relativeRatio(previous.value, row.value);
-      const sypRedenomination = !hasComparedDailyRow
-        && baseline.code === 'SYP'
-        && baseline.latest.source === 'market'
-        && row.source === 'frankfurter'
-        && row.date === baseline.end
-        && row.date > '2026-01-07'
-        && ratio >= 50
-        && ratio <= 150;
 
-      if (ratio >= MAX_DAILY_RATIO && !sypRedenomination) {
+      if (ratio >= MAX_DAILY_RATIO) {
         errors.push(`${baseline.code}: daily jump ${ratio.toFixed(2)}x from ${previous.date} (${previous.value}) to ${row.date} (${row.value})`);
       }
     }
@@ -456,6 +443,25 @@ function readBaselineCatalogue(root) {
   }
 }
 
+// A series without a recent observation. It does not hold back the others: the data that is published now is as old.
+export function staleSeries(currencies, today = new Date().toISOString().slice(0, 10)) {
+  return currencies
+    .filter((currency) => currency.kind !== 'retired')
+    .map(({ code, kind, end }) => ({ code, end, limit: kind === 'crypto' ? 4 : 14 }))
+    .filter(({ end, limit }) => dayDifference(end, today) > limit)
+    .map(({ code, end, limit }) => `${code}: last observation ${end} exceeds ${limit} days`);
+}
+
+async function checkFreshness(root) {
+  const stale = staleSeries(JSON.parse(await readFile(join(root, 'data', 'currencies.json'), 'utf8')));
+
+  for (const line of stale) {
+    console.error(line);
+  }
+
+  process.exitCode = stale.length > 0 ? 1 : 0;
+}
+
 export async function main({ root = process.cwd(), snapshotOnly = false } = {}) {
   const ratesDir = join(root, 'data', 'rates');
   const rateFiles = (await readdir(ratesDir)).filter((name) => name.endsWith('.csv')).sort();
@@ -478,18 +484,6 @@ export async function main({ root = process.cwd(), snapshotOnly = false } = {}) 
     baselineCurrencies: baselineText === null ? null : JSON.parse(baselineText),
   });
 
-  if (!snapshotOnly) {
-    const today = new Date().toISOString().slice(0, 10);
-
-    for (const item of JSON.parse(currenciesText)) {
-      const limit = item.kind === 'crypto' ? 4 : 14;
-
-      if (item.kind !== 'retired' && dayDifference(item.end, today) > limit) {
-        result.errors.push(`${item.code}: last observation ${item.end} exceeds ${limit} days`);
-      }
-    }
-  }
-
   if (result.errors.length > 0) {
     console.error(`validate: failed with ${result.errors.length} error(s)`);
 
@@ -506,13 +500,15 @@ export async function main({ root = process.cwd(), snapshotOnly = false } = {}) 
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const args = process.argv.slice(2);
+  const [mode, ...others] = process.argv.slice(2);
 
-  if (args.some((argument) => argument !== '--snapshot')) {
-    console.error('validate: usage: node scripts/validate.js [--snapshot]');
+  if (others.length > 0 || ![undefined, '--snapshot', '--freshness'].includes(mode)) {
+    console.error('validate: usage: node scripts/validate.js [--snapshot | --freshness]');
     process.exitCode = 2;
   } else {
-    main({ snapshotOnly: args.includes('--snapshot') }).catch((error) => {
+    const task = mode === '--freshness' ? checkFreshness(process.cwd()) : main({ snapshotOnly: mode === '--snapshot' });
+
+    task.catch((error) => {
       console.error(`validate: ${error.message}`);
       process.exitCode = 1;
     });

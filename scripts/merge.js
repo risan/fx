@@ -6,12 +6,16 @@ import { DATA_DIR, listSeries, readSeries, roundRate, sourceDir, writeFileAtomic
 
 const UNOFFICIAL_SOURCES = new Set(['frankfurter', 'coinmetrics']);
 const BREAKS = {
-  SYP: { date: '2026-01-01', reason: 'redenomination', oldUnitsPerNewUnit: 100 },
-  IRR: { date: '2026-01-09', reason: 'reference-change' },
-  YER: { date: '2024-03-02', reason: 'reference-change' },
-  IQD: { date: '1971-08-01', reason: 'unresolved-scale-change' },
-  LRD: { date: '1974-07-01', reason: 'unresolved-scale-change' },
-  ZMW: { date: '1972-01-01', reason: 'unresolved-scale-change' },
+  SYP: [
+    // BIS's official rate hands over to a market reference.
+    { date: '1998-07-07', reason: 'reference-change' },
+    { date: '2026-01-01', reason: 'redenomination', oldUnitsPerNewUnit: 100 },
+  ],
+  IRR: [{ date: '2026-01-09', reason: 'reference-change' }],
+  YER: [{ date: '2024-03-02', reason: 'reference-change' }],
+  IQD: [{ date: '1971-08-01', reason: 'unresolved-scale-change' }],
+  LRD: [{ date: '1974-07-01', reason: 'unresolved-scale-change' }],
+  ZMW: [{ date: '1972-01-01', reason: 'unresolved-scale-change' }],
 };
 const KINDS = { XAU: 'metal', XAG: 'metal', BTC: 'crypto', ETH: 'crypto', XDR: 'sdr' };
 const NAMES = { XAU: 'Gold (troy ounce)', XAG: 'Silver (troy ounce)', BTC: 'Bitcoin', ETH: 'Ethereum', XDR: 'IMF Special Drawing Right' };
@@ -84,7 +88,7 @@ export function describe(code, rows) {
     name: nameOf(code),
     kind: kindOf(code),
     ...(RETIRED.has(code) ? { retiredFrom: RETIRED.get(code) } : {}),
-    ...(BREAKS[code] ? { breaks: [BREAKS[code]] } : {}),
+    ...(BREAKS[code] ? { breaks: BREAKS[code] } : {}),
     observations: rows.length,
     start: rows[0].date,
     end: latest.date,
