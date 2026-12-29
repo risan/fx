@@ -139,6 +139,7 @@
   "period_10y": "10Y",
   "period_all": "All",
   "chart_range_label": "Chart range",
+  "chart_zoom_reset": "Reset zoom",
   "back_home": "Back to the home page",
   "not_found_text": "This address does not exist. Try searching for a currency on the home page.",
   "icons_title": "Currency icons",

@@ -22,8 +22,8 @@
     "test": "node --test --test-concurrency=2 src/lib/*.test.js scrapers/*.test.js scripts/*.test.js",
     "test:e2e": "playwright test",
     "lint": "oxlint --threads=2 src scripts scrapers e2e astro.config.mjs playwright.config.js",
-    "format": "oxfmt --threads=2 .oxlintrc.json .oxfmtrc.json astro.config.mjs playwright.config.js e2e package.json 'src/components/**/*.{vue,js}' src/styles/grid.css 'src/lib/{columns,currency-icons,search,sparkline-geometry,trend,use-grid}*.js'",
-    "format:check": "oxfmt --threads=2 --check .oxlintrc.json .oxfmtrc.json astro.config.mjs playwright.config.js e2e package.json 'src/components/**/*.{vue,js}' src/styles/grid.css 'src/lib/{columns,currency-icons,search,sparkline-geometry,trend,use-grid}*.js'",
+    "format": "oxfmt --threads=2 .oxlintrc.json .oxfmtrc.json astro.config.mjs playwright.config.js e2e package.json 'src/components/**/*.{vue,js}' src/styles/grid.css 'src/lib/{columns,currency-icons,search,chart-tools,sparkline-geometry,trend,use-grid}*.js'",
+    "format:check": "oxfmt --threads=2 --check .oxlintrc.json .oxfmtrc.json astro.config.mjs playwright.config.js e2e package.json 'src/components/**/*.{vue,js}' src/styles/grid.css 'src/lib/{columns,currency-icons,search,chart-tools,sparkline-geometry,trend,use-grid}*.js'",
     "cf:deploy": "cf deploy ./dist"
   },
   "dependencies": {

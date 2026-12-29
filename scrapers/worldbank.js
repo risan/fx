@@ -1,8 +1,7 @@
 // World Bank Commodity Price Data (Pink Sheet), CC BY 4.0: monthly average gold and silver prices in nominal
 // USD per troy ounce, from 1960. Stored as units per 1 USD like every other series.
 import { join } from 'node:path';
-import { inflateRawSync } from 'node:zlib';
-import { fetchBuffer, fetchText, roundRate, sourceDir, writeSeries } from './lib.js';
+import { fetchBuffer, fetchText, roundRate, sourceDir, unzipEntries, writeSeries } from './lib.js';
 
 const PAGE_URL = 'https://www.worldbank.org/en/research/commodity-markets';
 const PINK_SHEET_RE = /https?:\/\/[^"'\s<>]+CMO-Historical-Data-Monthly\.xlsx(?:\?[^"'\s<>]*)?/i;
@@ -26,55 +25,6 @@ export function extractPinkSheetUrl(html) {
   }
 
   return match[0].replace(/&amp;/g, '&');
-}
-
-export function unzipEntries(buf) {
-  let eocdOffset = -1;
-  const minOffset = Math.max(0, buf.length - 65557);
-
-  for (let offset = buf.length - 22; offset >= minOffset; offset -= 1) {
-    if (buf.readUInt32LE(offset) === 0x06054b50) {
-      eocdOffset = offset;
-      break;
-    }
-  }
-
-  if (eocdOffset < 0) {
-    throw new Error('Invalid ZIP file: end of central directory not found');
-  }
-
-  const totalEntries = buf.readUInt16LE(eocdOffset + 10);
-  const centralDirOffset = buf.readUInt32LE(eocdOffset + 16);
-  const entries = new Map();
-  let pos = centralDirOffset;
-
-  for (let index = 0; index < totalEntries; index += 1) {
-    if (buf.readUInt32LE(pos) !== 0x02014b50) {
-      throw new Error('Invalid ZIP file: bad central directory header');
-    }
-
-    const method = buf.readUInt16LE(pos + 10);
-    const compressedSize = buf.readUInt32LE(pos + 20);
-    const nameLength = buf.readUInt16LE(pos + 28);
-    const extraLength = buf.readUInt16LE(pos + 30);
-    const commentLength = buf.readUInt16LE(pos + 32);
-    const localOffset = buf.readUInt32LE(pos + 42);
-    const name = buf.subarray(pos + 46, pos + 46 + nameLength).toString('utf8');
-    pos += 46 + nameLength + extraLength + commentLength;
-
-    const localNameLength = buf.readUInt16LE(localOffset + 26);
-    const localExtraLength = buf.readUInt16LE(localOffset + 28);
-    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
-    const compressed = buf.subarray(dataStart, dataStart + compressedSize);
-
-    if (method === 0) {
-      entries.set(name, compressed);
-    } else if (method === 8) {
-      entries.set(name, inflateRawSync(compressed));
-    }
-  }
-
-  return entries;
 }
 
 function parseSharedStrings(xml) {

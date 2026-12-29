@@ -117,10 +117,13 @@ const notice = {
     <h2>{m.chart_label()}</h2>
     <div class="chart-card">
       <div class="chart-controls">
-        <div class="seg" role="group" aria-label={m.chart_range_label()} id="ranges">
-          {RANGES.map(([key, label]) => (
-            <button type="button" data-range={key} aria-pressed={key === 'Max' ? 'true' : 'false'}>{label}</button>
-          ))}
+        <div class="chart-range">
+          <div class="seg" role="group" aria-label={m.chart_range_label()} id="ranges">
+            {RANGES.map(([key, label]) => (
+              <button type="button" data-range={key} aria-pressed={key === 'Max' ? 'true' : 'false'}>{label}</button>
+            ))}
+          </div>
+          <button type="button" class="btn zoom-reset" id="zoom-reset" hidden>{m.chart_zoom_reset()}</button>
         </div>
         <DetailBasePicker
           client:load
@@ -284,6 +287,8 @@ const notice = {
 <script>
   import uPlot from 'uplot';
   import 'uplot/dist/uPlot.min.css';
+  import { ZOOM_DRAG, attachZoomReset, dateTicks, utcDate } from '../../../lib/chart-tools.js';
+  import { currencyIcon } from '../../../lib/currency-icons.js';
   import { formatDate, formatRate } from '../../../lib/format.js';
   import { crossRates, prepareSeries, rangeCutoffDate } from '../../../lib/rates.js';
 
@@ -376,17 +381,19 @@ const notice = {
         width: chartElement.clientWidth,
         height: 320,
         legend: { show: false },
-        cursor: { y: false },
+        cursor: { y: false, drag: ZOOM_DRAG },
+        tzDate: utcDate,
         hooks: { setCursor: [showTooltip] },
         scales: { x: { time: true } },
         series: [{}, { stroke: cssColor('--accent'), width: 1.75, points: { show: false } }],
-        axes: [axis, { ...axis, size: 94, values: (_, ticks) => ticks.map(axisLabel) }],
+        axes: [{ ...axis, values: dateTicks(locale) }, { ...axis, size: 94, values: (_, ticks) => ticks.map(axisLabel) }],
       },
       [times, values],
       chartElement,
     );
     tooltip.hidden = true;
     chartElement.append(tooltip);
+    attachZoomReset(chart, document.querySelector('#zoom-reset'), drawChart);
 
     // A finger has no hover: the tooltip follows it, and goes away by itself.
     for (const type of ['pointerdown', 'pointermove']) {
@@ -397,6 +404,9 @@ const notice = {
   const tooltip = document.createElement('div');
   const tooltipDate = document.createElement('div');
   const tooltipRow = document.createElement('div');
+  const tooltipIcons = [code, defaultBase].map((currency) =>
+    Object.assign(document.createElement('img'), { src: currencyIcon(currency), alt: '', width: 20, height: 20 }),
+  );
   const tooltipPair = document.createElement('span');
   const tooltipValue = document.createElement('b');
 
@@ -404,7 +414,7 @@ const notice = {
   tooltipDate.className = 'tip-date';
   tooltipRow.className = 'tip-row';
   tooltipPair.className = 'tip-label';
-  tooltipRow.append(tooltipPair, tooltipValue);
+  tooltipRow.append(...tooltipIcons, tooltipPair, tooltipValue);
   tooltip.append(tooltipDate, tooltipRow);
 
   function showTooltip(plot) {
@@ -418,6 +428,7 @@ const notice = {
     }
 
     tooltipDate.textContent = formatDate(new Date(plot.data[0][idx] * 1000).toISOString().slice(0, 10), locale);
+    tooltipIcons[1].src = currencyIcon(baseState.value);
     tooltipPair.textContent = `${code}/${baseState.value}`;
     tooltipValue.textContent = formatRate(value, locale);
 

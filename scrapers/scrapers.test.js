@@ -1,23 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { deflateRawSync } from 'node:zlib';
-import { groupSeries, legacySeries, pickSeriesPerCurrency, toIsoDate } from './bis.js';
+import { legacySeries, parseBulkSeries, pickSeriesPerCurrency } from './bis.js';
 import { toUsdSeries } from './ecb.js';
 import { ingest, checkContributors } from './frankfurter.js';
-import { extractPinkSheetUrl, parseMonthlySheet, unzipEntries } from './worldbank.js';
+import { unzipEntries } from './lib.js';
+import { extractPinkSheetUrl, parseMonthlySheet } from './worldbank.js';
 
-test('BIS months become the first day of the month', () => {
-  assert.equal(toIsoDate('1791-01'), '1791-01-01');
-  assert.equal(toIsoDate('2026-12-15'), '2026-12-15');
-});
-
-test('BIS missing values are skipped and the euro uses the euro-area aggregate', () => {
-  const series = groupSeries([
-    { REF_AREA: 'DE', CURRENCY: 'EUR', TIME_PERIOD: '1998-12', OBS_VALUE: '0.85' },
-    { REF_AREA: 'DE', CURRENCY: 'EUR', TIME_PERIOD: '1999-01', OBS_VALUE: '0.86' },
-    { REF_AREA: 'XM', CURRENCY: 'EUR', TIME_PERIOD: '1999-01', OBS_VALUE: '0.86' },
-    { REF_AREA: 'AR', CURRENCY: 'ARS', TIME_PERIOD: '2026-12', OBS_VALUE: 'NaN' },
-  ]);
+test('BIS: only monthly averages, without the empty periods, and the euro uses the euro-area aggregate', () => {
+  const series = parseBulkSeries([
+    'FREQ,REF_AREA,CURRENCY,COLLECTION,TITLE,1998-12,1998-12-31,1998-Q4,1999-01',
+    'M,DE,EUR,A,"Germany, euro",0.85,,,0.86',
+    'M,DE,EUR,E,End of period,9,,,9',
+    'M,XM,EUR,A,Euro area,,,,0.86',
+    'D,XM,EUR,A,Euro area,,0.87,,',
+    'M,AR,ARS,A,Argentina,NaN,,,NaN',
+  ].join('\n'), 'M');
 
   assert.equal(pickSeriesPerCurrency(series).get('EUR').area, 'XM');
   assert.equal(series.some((item) => item.currency === 'ARS'), false);

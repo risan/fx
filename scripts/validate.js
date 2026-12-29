@@ -456,6 +456,25 @@ function readBaselineCatalogue(root) {
   }
 }
 
+// A series without a recent observation. It does not hold back the others: the data that is published now is as old.
+export function staleSeries(currencies, today = new Date().toISOString().slice(0, 10)) {
+  return currencies
+    .filter((currency) => currency.kind !== 'retired')
+    .map(({ code, kind, end }) => ({ code, end, limit: kind === 'crypto' ? 4 : 14 }))
+    .filter(({ end, limit }) => dayDifference(end, today) > limit)
+    .map(({ code, end, limit }) => `${code}: last observation ${end} exceeds ${limit} days`);
+}
+
+async function checkFreshness(root) {
+  const stale = staleSeries(JSON.parse(await readFile(join(root, 'data', 'currencies.json'), 'utf8')));
+
+  for (const line of stale) {
+    console.error(line);
+  }
+
+  process.exitCode = stale.length > 0 ? 1 : 0;
+}
+
 export async function main({ root = process.cwd(), snapshotOnly = false } = {}) {
   const ratesDir = join(root, 'data', 'rates');
   const rateFiles = (await readdir(ratesDir)).filter((name) => name.endsWith('.csv')).sort();
@@ -478,18 +497,6 @@ export async function main({ root = process.cwd(), snapshotOnly = false } = {}) 
     baselineCurrencies: baselineText === null ? null : JSON.parse(baselineText),
   });
 
-  if (!snapshotOnly) {
-    const today = new Date().toISOString().slice(0, 10);
-
-    for (const item of JSON.parse(currenciesText)) {
-      const limit = item.kind === 'crypto' ? 4 : 14;
-
-      if (item.kind !== 'retired' && dayDifference(item.end, today) > limit) {
-        result.errors.push(`${item.code}: last observation ${item.end} exceeds ${limit} days`);
-      }
-    }
-  }
-
   if (result.errors.length > 0) {
     console.error(`validate: failed with ${result.errors.length} error(s)`);
 
@@ -506,13 +513,15 @@ export async function main({ root = process.cwd(), snapshotOnly = false } = {}) 
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const args = process.argv.slice(2);
+  const [mode, ...others] = process.argv.slice(2);
 
-  if (args.some((argument) => argument !== '--snapshot')) {
-    console.error('validate: usage: node scripts/validate.js [--snapshot]');
+  if (others.length > 0 || ![undefined, '--snapshot', '--freshness'].includes(mode)) {
+    console.error('validate: usage: node scripts/validate.js [--snapshot | --freshness]');
     process.exitCode = 2;
   } else {
-    main({ snapshotOnly: args.includes('--snapshot') }).catch((error) => {
+    const task = mode === '--freshness' ? checkFreshness(process.cwd()) : main({ snapshotOnly: mode === '--snapshot' });
+
+    task.catch((error) => {
       console.error(`validate: ${error.message}`);
       process.exitCode = 1;
     });

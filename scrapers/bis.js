@@ -1,10 +1,11 @@
 // BIS exchange rates against USD (dataflow WS_XRU): daily for about 60 currencies and monthly averages for about 150,
-// some reaching back to 1791. BIS revises history, so every run downloads both series in full (about 10 seconds).
+// some reaching back to 1791. BIS revises history, so every run downloads all of it. The bulk file has the same values
+// as the SDMX API, which answered 503 for days in December 2026.
 import { join } from 'node:path';
-import { fetchText, parseCsv, roundRate, sourceDir, writeSeries } from './lib.js';
+import { fetchBuffer, roundRate, sourceDir, splitCsvLine, unzipEntries, writeSeries } from './lib.js';
 
-const BASE_URL = 'https://stats.bis.org/api/v2/data/dataflow/BIS/WS_XRU/1.0';
-const SDMX_CSV = { Accept: 'application/vnd.sdmx.data+csv;version=1.0.0' };
+const BULK_URL = 'https://data.bis.org/static/bulk/WS_XRU_csv_col.zip';
+const PERIOD = { D: /^\d{4}-\d{2}-\d{2}$/, M: /^\d{4}-\d{2}$/ };
 
 // BIS reports euro-area members in euros for their whole history, converting the old national currency at the
 // irrevocable rate fixed by the EU Council. Multiplying back by that rate restores the legacy currency until the
@@ -32,7 +33,7 @@ export const EURO_LEGACY = [
   { code: 'HRK', area: 'HR', rate: 7.5345, adopted: '2023-01-01' },
 ];
 
-export function toIsoDate(period) {
+function toIsoDate(period) {
   if (/^\d{4}-\d{2}$/.test(period)) {
     return `${period}-01`;
   }
@@ -40,31 +41,41 @@ export function toIsoDate(period) {
   return period;
 }
 
-// Rows of the SDMX CSV grouped by series, skipping missing values (BIS writes NaN for days without a fixing).
-export function groupSeries(rows) {
-  const series = new Map();
+// The bulk file has one line per series and one column per period of any frequency. Only the averages are used, not the
+// values at the end of a period. A period without a value is empty or NaN.
+export function parseBulkSeries(text, frequency) {
+  const lines = text.split(/\r?\n/);
+  const header = splitCsvLine(lines[0]);
+  const [freq, area, currency, collection] = ['FREQ', 'REF_AREA', 'CURRENCY', 'COLLECTION'].map((name) => header.indexOf(name));
+  const periods = [...header.entries()].filter(([, name]) => PERIOD[frequency].test(name));
+  const series = [];
 
-  for (const row of rows) {
-    const value = Number(row.OBS_VALUE);
-
-    if (row.OBS_VALUE === '' || !Number.isFinite(value) || value <= 0) {
+  for (const line of lines.slice(1)) {
+    if (!line) {
       continue;
     }
 
-    const key = `${row.REF_AREA}:${row.CURRENCY}`;
+    const cells = splitCsvLine(line);
 
-    if (!series.has(key)) {
-      series.set(key, { area: row.REF_AREA, currency: row.CURRENCY, rows: [] });
+    if (cells[freq] !== frequency || cells[collection] !== 'A') {
+      continue;
     }
 
-    series.get(key).rows.push({ date: toIsoDate(row.TIME_PERIOD), value });
+    const rows = periods
+      .map(([index, period]) => ({ date: toIsoDate(period), value: Number(cells[index]) }))
+      .filter((row) => row.value > 0 && Number.isFinite(row.value));
+
+    if (rows.length > 0) {
+      series.push({ area: cells[area], currency: cells[currency], rows });
+    }
   }
 
-  return [...series.values()];
+  return series;
 }
 
 // Several areas can share one currency (the euro, the CFA francs, the US dollar). The euro uses the euro-area
-// aggregate; any other currency uses the area named by its code (ID for IDR), or else the longest series.
+// aggregate; any other currency uses the area named by its code (ID for IDR), or else the longest series. The order of the
+// bulk file changes, so the name of the area decides between two that are equally long.
 export function pickSeriesPerCurrency(allSeries) {
   const byCurrency = new Map();
 
@@ -79,7 +90,7 @@ export function pickSeriesPerCurrency(allSeries) {
   for (const [currency, list] of byCurrency) {
     const preferredArea = currency === 'EUR' ? 'XM' : currency.slice(0, 2);
     const preferred = list.find((series) => series.area === preferredArea);
-    const longest = [...list].sort((a, b) => b.rows.length - a.rows.length)[0];
+    const longest = [...list].sort((a, b) => b.rows.length - a.rows.length || a.area.localeCompare(b.area))[0];
     picked.set(currency, preferred ?? longest);
   }
 
@@ -98,9 +109,13 @@ export function legacySeries(allSeries, legacy) {
     .map((row) => ({ date: row.date, value: roundRate(row.value * legacy.rate) }));
 }
 
-async function scrapeFrequency(frequency, sourceId) {
-  const text = await fetchText(`${BASE_URL}/${frequency}...A?detail=dataonly`, { headers: SDMX_CSV });
-  const allSeries = groupSeries(parseCsv(text));
+async function saveFrequency(text, frequency, sourceId) {
+  const allSeries = parseBulkSeries(text, frequency);
+
+  if (allSeries.length === 0) {
+    throw new Error(`The BIS bulk file has no series with frequency ${frequency}`);
+  }
+
   const picked = pickSeriesPerCurrency(allSeries);
   const folder = sourceDir(sourceId);
 
@@ -127,6 +142,9 @@ async function scrapeFrequency(frequency, sourceId) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  await scrapeFrequency('D', 'bis-daily');
-  await scrapeFrequency('M', 'bis-monthly');
+  const [file] = unzipEntries(await fetchBuffer(BULK_URL)).values();
+  const text = file.toString('utf8');
+
+  await saveFrequency(text, 'D', 'bis-daily');
+  await saveFrequency(text, 'M', 'bis-monthly');
 }

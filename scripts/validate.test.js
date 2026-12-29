@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseRateCsv, validateSnapshot } from './validate.js';
+import { parseRateCsv, staleSeries, validateSnapshot } from './validate.js';
 
 const SOURCES = [
   { id: 'bis-daily', name: 'BIS daily', url: 'https://example.test/bis', official: true, frequency: 'daily' },
@@ -198,4 +198,18 @@ test('snapshot checks catch historical spikes, obsolete codes and wrong Syrian u
     const invalid = snapshot([{ date: '2026-02-12', value: 11059, source: 'frankfurter' }], { code });
     assert.match(invalid.errors.join(' '), /invalid unit or lifetime/);
   }
+});
+
+test('a series is stale after 14 days, a crypto one after 4, and a retired one never', () => {
+  const currencies = [
+    { code: 'AAA', kind: 'fiat', end: '2026-12-15' },
+    { code: 'BBB', kind: 'fiat', end: '2026-12-14' },
+    { code: 'BTC', kind: 'crypto', end: '2026-12-24' },
+    { code: 'DEM', kind: 'retired', end: '2001-12-31' },
+  ];
+
+  assert.deepEqual(staleSeries(currencies, '2026-12-29'), [
+    'BBB: last observation 2026-12-14 exceeds 14 days',
+    'BTC: last observation 2026-12-24 exceeds 4 days',
+  ]);
 });

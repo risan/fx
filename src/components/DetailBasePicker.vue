@@ -34,6 +34,7 @@ onMounted(() => {
       :currencies="currencies"
       :default-base="defaultBase"
       :labels="labels"
+      align="end"
     />
   </div>
 </template>
