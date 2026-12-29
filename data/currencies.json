@@ -42,20 +42,21 @@
     "code": "ALL",
     "name": "Albanian Lek",
     "kind": "fiat",
-    "observations": 7097,
+    "observations": 7128,
     "start": "1992-01-01",
-    "end": "2026-12-14",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-14",
-      "value": 83.14,
-      "source": "bis-daily"
+      "date": "2026-12-29",
+      "value": 83.6,
+      "source": "frankfurter"
     },
     "frequency": "daily",
     "sources": [
       "bis-monthly",
-      "bis-daily"
+      "bis-daily",
+      "frankfurter"
     ],
-    "official": true
+    "official": false
   },
   {
     "code": "AMD",
@@ -221,7 +222,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 1.8312,
+      "value": 1.8313,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -294,17 +295,18 @@
     "name": "Bulgarian Lev",
     "kind": "retired",
     "retiredFrom": "2026-01-01",
-    "observations": 6515,
-    "start": "2000-07-19",
+    "observations": 9139,
+    "start": "1957-01-01",
     "end": "2025-12-31",
     "latest": {
       "date": "2025-12-31",
       "value": 1.664511,
-      "source": "ecb"
+      "source": "bis-daily"
     },
     "frequency": "daily",
     "sources": [
-      "ecb"
+      "bis-monthly",
+      "bis-daily"
     ],
     "official": true
   },
@@ -1635,7 +1637,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 460.63,
+      "value": 460.64,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1833,7 +1835,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 17.8104,
+      "value": 17.813,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2238,7 +2240,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 17.8104,
+      "value": 17.813,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2833,7 +2835,7 @@
     "name": "Sierra Leonean Leone (1964—2022)",
     "kind": "retired",
     "retiredFrom": "2022-07-01",
-    "observations": 6778,
+    "observations": 6773,
     "start": "1957-01-01",
     "end": "2022-06-30",
     "latest": {
@@ -2889,7 +2891,7 @@
     "code": "SSP",
     "name": "South Sudanese Pound",
     "kind": "fiat",
-    "observations": 3584,
+    "observations": 1445,
     "start": "2011-07-01",
     "end": "2026-12-28",
     "latest": {
@@ -2909,7 +2911,7 @@
     "name": "São Tomé & Príncipe Dobra (1977–2017)",
     "kind": "retired",
     "retiredFrom": "2018-01-01",
-    "observations": 4778,
+    "observations": 2868,
     "start": "1957-01-01",
     "end": "2017-12-29",
     "latest": {
@@ -2928,12 +2930,12 @@
     "code": "STN",
     "name": "São Tomé & Príncipe Dobra",
     "kind": "fiat",
-    "observations": 2324,
+    "observations": 2325,
     "start": "2018-01-02",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 22.926,
+      "date": "2026-12-29",
+      "value": 22.94,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2967,6 +2969,10 @@
     "kind": "fiat",
     "breaks": [
       {
+        "date": "1998-07-07",
+        "reason": "reference-change"
+      },
+      {
         "date": "2026-01-01",
         "reason": "redenomination",
         "oldUnitsPerNewUnit": 100
@@ -2996,7 +3002,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 17.8104,
+      "value": 17.813,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3360,7 +3366,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 614.17,
+      "value": 614.19,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3473,7 +3479,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 614.17,
+      "value": 614.19,
       "source": "frankfurter"
     },
     "frequency": "daily",

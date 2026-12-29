@@ -557,7 +557,6 @@ date,value,source
 1999-03-16,1474.99,frankfurter
 1999-03-17,1523,frankfurter
 1999-03-18,1511.5,frankfurter
-1999-03-19,1670.99,frankfurter
 1999-03-22,1522.79,frankfurter
 1999-03-23,1522.8,frankfurter
 1999-03-24,1522.79,frankfurter
@@ -2916,7 +2915,6 @@ date,value,source
 2008-06-03,2972.36,frankfurter
 2008-06-04,2974.22,frankfurter
 2008-06-05,2975.17,frankfurter
-2008-06-06,2516.51,frankfurter
 2008-06-09,2973.99,frankfurter
 2008-06-10,2985.51,frankfurter
 2008-06-11,2974.93,frankfurter
@@ -4643,7 +4641,6 @@ date,value,source
 2015-02-26,4374.42,frankfurter
 2015-02-27,4385.85,frankfurter
 2015-03-02,4389.56,frankfurter
-2015-03-03,7029,frankfurter
 2015-03-04,4388.42,frankfurter
 2015-03-05,4368.62,frankfurter
 2015-03-06,4378.01,frankfurter
@@ -4942,10 +4939,8 @@ date,value,source
 2016-04-29,3922.6,frankfurter
 2016-05-02,3918.68,frankfurter
 2016-05-03,3889.88,frankfurter
-2016-05-04,3354.57,frankfurter
 2016-05-05,3933.21,frankfurter
 2016-05-06,3941.33,frankfurter
-2016-05-09,4353.29,frankfurter
 2016-05-10,3931.69,frankfurter
 2016-05-11,3928.05,frankfurter
 2016-05-12,3925.98,frankfurter
