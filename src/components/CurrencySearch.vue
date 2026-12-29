@@ -46,7 +46,13 @@ const query = defineModel({ type: String, required: true });
       <kbd aria-hidden="true">/</kbd>
     </ComboboxAnchor>
     <ComboboxPortal>
-      <ComboboxContent class="combo-menu search-menu" position="popper" :side-offset="5" :collision-padding="8">
+      <ComboboxContent
+        class="combo-menu search-menu"
+        :aria-label="labels.search"
+        position="popper"
+        :side-offset="5"
+        :collision-padding="8"
+      >
         <div v-if="!currencies.length" class="combo-empty" role="status">{{ labels.empty }}</div>
         <CurrencyOption
           v-for="currency in currencies"

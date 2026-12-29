@@ -73,6 +73,7 @@ test('the list of bases lines up with its field on both pages', async ({ page })
     await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
     await page.locator('#base').click();
     await expect(page.locator('.base-menu')).toBeVisible();
+    await expect(page.getByRole('listbox')).toHaveAccessibleName(/\S/);
     await expect(async () => {
       const { field, menu } = await edges();
 
