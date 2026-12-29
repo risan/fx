@@ -23,6 +23,10 @@ export function metalSeries(rows) {
     series.set(code, list);
   }
 
+  if (series.size < Object.keys(CODES).length) {
+    throw new Error('The IMF answer lacks gold or silver prices');
+  }
+
   return series;
 }
 

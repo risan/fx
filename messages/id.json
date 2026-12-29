@@ -44,7 +44,6 @@
   "currency_description": "Riwayat kurs {name} ({code}) terhadap mata uang apa pun, dari {start} sampai {end}.",
   "frequency_label": "Frekuensi",
   "freq_daily": "Harian",
-  "freq_weekly": "Mingguan",
   "freq_monthly": "Bulanan",
   "data_range": "Rentang data",
   "latest_value": "Nilai terbaru",

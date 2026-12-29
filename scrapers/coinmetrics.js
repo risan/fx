@@ -6,10 +6,16 @@ import { fetchText, roundRate, sourceDir, writeSeries } from './lib.js';
 const FIRST_URL = 'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc,eth&metrics=PriceUSD&frequency=1d&page_size=10000&paging_from=start';
 
 export function rowsFromPage(json) {
-  return (json.data ?? [])
+  const rows = (json.data ?? [])
     .map((item) => ({ code: item.asset.toUpperCase(), date: item.time.slice(0, 10), price: Number(item.PriceUSD) }))
     .filter((item) => Number.isFinite(item.price) && item.price > 0)
     .map((item) => ({ code: item.code, date: item.date, value: roundRate(1 / item.price) }));
+
+  if (rows.length === 0) {
+    throw new Error('The Coin Metrics answer has no prices');
+  }
+
+  return rows;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

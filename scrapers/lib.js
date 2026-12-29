@@ -1,6 +1,5 @@
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { inflateRawSync } from 'node:zlib';
 
 export const DATA_DIR = new URL('../data/', import.meta.url).pathname;
 export const USER_AGENT = 'fx.risanb.com open-data scraper (+https://github.com/risan/fx)';
@@ -62,55 +61,6 @@ export function splitCsvLine(line) {
 
   cells.push(current);
   return cells;
-}
-
-export function unzipEntries(buf) {
-  let eocdOffset = -1;
-  const minOffset = Math.max(0, buf.length - 65557);
-
-  for (let offset = buf.length - 22; offset >= minOffset; offset -= 1) {
-    if (buf.readUInt32LE(offset) === 0x06054b50) {
-      eocdOffset = offset;
-      break;
-    }
-  }
-
-  if (eocdOffset < 0) {
-    throw new Error('Invalid ZIP file: end of central directory not found');
-  }
-
-  const totalEntries = buf.readUInt16LE(eocdOffset + 10);
-  const centralDirOffset = buf.readUInt32LE(eocdOffset + 16);
-  const entries = new Map();
-  let pos = centralDirOffset;
-
-  for (let index = 0; index < totalEntries; index += 1) {
-    if (buf.readUInt32LE(pos) !== 0x02014b50) {
-      throw new Error('Invalid ZIP file: bad central directory header');
-    }
-
-    const method = buf.readUInt16LE(pos + 10);
-    const compressedSize = buf.readUInt32LE(pos + 20);
-    const nameLength = buf.readUInt16LE(pos + 28);
-    const extraLength = buf.readUInt16LE(pos + 30);
-    const commentLength = buf.readUInt16LE(pos + 32);
-    const localOffset = buf.readUInt32LE(pos + 42);
-    const name = buf.subarray(pos + 46, pos + 46 + nameLength).toString('utf8');
-    pos += 46 + nameLength + extraLength + commentLength;
-
-    const localNameLength = buf.readUInt16LE(localOffset + 26);
-    const localExtraLength = buf.readUInt16LE(localOffset + 28);
-    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
-    const compressed = buf.subarray(dataStart, dataStart + compressedSize);
-
-    if (method === 0) {
-      entries.set(name, compressed);
-    } else if (method === 8) {
-      entries.set(name, inflateRawSync(compressed));
-    }
-  }
-
-  return entries;
 }
 
 // Rates are units of the currency per 1 USD. Seven significant digits keep derived values (cross rates, legacy

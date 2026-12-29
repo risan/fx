@@ -2,7 +2,8 @@
 // some reaching back to 1791. BIS revises history, so every run downloads all of it. The bulk file has the same values
 // as the SDMX API, which answered 503 for days in December 2026.
 import { join } from 'node:path';
-import { fetchBuffer, roundRate, sourceDir, splitCsvLine, unzipEntries, writeSeries } from './lib.js';
+import { strFromU8, unzipSync } from 'fflate';
+import { fetchBuffer, roundRate, sourceDir, splitCsvLine, writeSeries } from './lib.js';
 
 const BULK_URL = 'https://data.bis.org/static/bulk/WS_XRU_csv_col.zip';
 const PERIOD = { D: /^\d{4}-\d{2}-\d{2}$/, M: /^\d{4}-\d{2}$/ };
@@ -31,6 +32,7 @@ export const EURO_LEGACY = [
   { code: 'LVL', area: 'LV', rate: 0.702804, adopted: '2014-01-01' },
   { code: 'LTL', area: 'LT', rate: 3.4528, adopted: '2015-01-01' },
   { code: 'HRK', area: 'HR', rate: 7.5345, adopted: '2023-01-01' },
+  { code: 'BGN', area: 'BG', rate: 1.95583, adopted: '2026-01-01' },
 ];
 
 function toIsoDate(period) {
@@ -142,8 +144,8 @@ async function saveFrequency(text, frequency, sourceId) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [file] = unzipEntries(await fetchBuffer(BULK_URL)).values();
-  const text = file.toString('utf8');
+  const [file] = Object.values(unzipSync(await fetchBuffer(BULK_URL)));
+  const text = strFromU8(file);
 
   await saveFrequency(text, 'D', 'bis-daily');
   await saveFrequency(text, 'M', 'bis-monthly');

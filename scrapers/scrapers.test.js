@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { deflateRawSync } from 'node:zlib';
+import { strToU8 } from 'fflate';
 import { legacySeries, parseBulkSeries, pickSeriesPerCurrency } from './bis.js';
+import { rowsFromPage } from './coinmetrics.js';
 import { toUsdSeries } from './ecb.js';
-import { ingest, checkContributors } from './frankfurter.js';
-import { unzipEntries } from './lib.js';
+import { acceptReference, checkContributors, ingest, planSeries } from './frankfurter.js';
+import { metalSeries } from './imf.js';
 import { extractPinkSheetUrl, parseMonthlySheet } from './worldbank.js';
 
 test('BIS: only monthly averages, without the empty periods, and the euro uses the euro-area aggregate', () => {
@@ -55,11 +56,52 @@ test('Frankfurter filters boundary closes, unrelated instruments and mixed Syria
   assert.throws(() => ingest(csv.replace('114.64', '114.65'), data, '2026-01-01', '2026-01-08', codes), /Conflicting/);
 });
 
-test('reference checks compare same-day institutions and fail closed on insufficient coverage', () => {
-  const series = new Map([['MNT', new Map([['2025-10-27', 0.56]])]]);
-  const providers = [{ date: '2025-10-27', rate: 3590.29 }];
-  assert.throws(() => checkContributors([{ quote: 'MNT', providers }], series, '2025-10-28'), /diverges/);
-  assert.throws(() => checkContributors([], series, '2025-10-28'), /Too few/);
+test('Frankfurter is not used where it is wrong or far from BIS', () => {
+  assert.equal(acceptReference('STD', '2009-03-31', 1), false);
+  assert.equal(acceptReference('STD', '2009-04-01', 1), true);
+  assert.equal(acceptReference('SSP', '2021-10-31', 1), false);
+  assert.equal(acceptReference('SSP', '2021-11-01', 1), true);
+  assert.equal(acceptReference('SLL', '2015-03-03', 7029), false);
+  assert.equal(acceptReference('SLL', '2015-03-04', 4388), true);
+});
+
+test('one failing Frankfurter currency keeps its last file and does not stop the others', () => {
+  const today = '2026-12-29';
+  const peers = Array.from({ length: 60 }, (_, index) => `P${index}`);
+  const series = new Map([...peers, 'MNT'].map((code) => [code, new Map([[today, 1]])]));
+  const snapshot = [...series.keys()].map((quote) => ({ quote, providers: [{ date: today, rate: quote === 'MNT' ? 3590 : 1 }] }));
+  const existing = new Map([['P0', [{ date: '2026-12-28', value: 1 }]], ['MNT', []], ['AFN', [{ date: '2026-12-01', value: 70 }]]]);
+  const { files, failed } = planSeries(series, existing, snapshot, today);
+
+  assert.deepEqual([...files.keys()], ['P0']);
+  assert.equal(files.get('P0').length, 2);
+  assert.ok(failed.includes('MNT diverges from institutional references on matching dates'));
+  assert.ok(failed.includes('Missing or stale Frankfurter series for AFN'));
+  assert.throws(() => checkContributors([], series, today), /Too few/);
+});
+
+test('IMF keeps the USD prices of gold and silver', () => {
+  const series = metalSeries([
+    { INDICATOR: 'PGOLD', DATA_TRANSFORMATION: 'USD', TIME_PERIOD: '1992-M01', OBS_VALUE: '400' },
+    { INDICATOR: 'PGOLD', DATA_TRANSFORMATION: 'INDEX', TIME_PERIOD: '1992-M01', OBS_VALUE: '100' },
+    { INDICATOR: 'PSILVER', DATA_TRANSFORMATION: 'USD', TIME_PERIOD: '1992-M02', OBS_VALUE: '4' },
+  ]);
+
+  assert.deepEqual(series.get('XAU'), [{ date: '1992-01-01', value: 0.0025 }]);
+  assert.deepEqual(series.get('XAG'), [{ date: '1992-02-01', value: 0.25 }]);
+});
+
+test('Coin Metrics prices become units per US dollar, without the empty days', () => {
+  assert.deepEqual(rowsFromPage({ data: [
+    { asset: 'btc', time: '2026-12-01T00:00:00.000000000Z', PriceUSD: '50000' },
+    { asset: 'eth', time: '2026-12-01T00:00:00.000000000Z' },
+  ] }), [{ code: 'BTC', date: '2026-12-01', value: 0.00002 }]);
+});
+
+test('an empty answer throws instead of replacing the data', () => {
+  assert.throws(() => toUsdSeries([]), /no USD rates/);
+  assert.throws(() => metalSeries([]), /lacks gold or silver/);
+  assert.throws(() => rowsFromPage({ data: [] }), /no prices/);
 });
 
 test('extractPinkSheetUrl finds and decodes the xlsx URL or throws when absent', () => {
@@ -70,47 +112,6 @@ test('extractPinkSheetUrl finds and decodes the xlsx URL or throws when absent',
   );
   assert.throws(() => extractPinkSheetUrl('<html>no link here</html>'), /CMO-Historical-Data-Monthly\.xlsx/);
 });
-
-function buildZip(files) {
-  const locals = [];
-  const centrals = [];
-  let offset = 0;
-
-  for (const [name, content, method = 8] of files) {
-    const nameBuf = Buffer.from(name, 'utf8');
-    const dataBuf = Buffer.from(content, 'utf8');
-    const compBuf = method === 8 ? deflateRawSync(dataBuf) : dataBuf;
-
-    const localHeader = Buffer.alloc(30);
-    localHeader.writeUInt32LE(0x04034b50, 0);
-    localHeader.writeUInt16LE(method, 8);
-    localHeader.writeUInt32LE(compBuf.length, 18);
-    localHeader.writeUInt32LE(dataBuf.length, 22);
-    localHeader.writeUInt16LE(nameBuf.length, 26);
-    locals.push(localHeader, nameBuf, compBuf);
-
-    const centralHeader = Buffer.alloc(46);
-    centralHeader.writeUInt32LE(0x02014b50, 0);
-    centralHeader.writeUInt16LE(method, 10);
-    centralHeader.writeUInt32LE(compBuf.length, 20);
-    centralHeader.writeUInt32LE(dataBuf.length, 24);
-    centralHeader.writeUInt16LE(nameBuf.length, 28);
-    centralHeader.writeUInt32LE(offset, 42);
-    centrals.push(centralHeader, nameBuf);
-
-    offset += localHeader.length + nameBuf.length + compBuf.length;
-  }
-
-  const centralSize = centrals.reduce((sum, part) => sum + part.length, 0);
-  const eocd = Buffer.alloc(22);
-  eocd.writeUInt32LE(0x06054b50, 0);
-  eocd.writeUInt16LE(files.length, 8);
-  eocd.writeUInt16LE(files.length, 10);
-  eocd.writeUInt32LE(centralSize, 12);
-  eocd.writeUInt32LE(offset, 16);
-
-  return Buffer.concat([...locals, ...centrals, eocd]);
-}
 
 function buildPinkSheetEntries({ goldUnit = '($/troy oz)', silverUnit = '($/troy oz)' } = {}) {
   const workbook = '<workbook><sheets><sheet name="Monthly Prices" sheetId="1" r:id="rId2"/></sheets></workbook>';
@@ -125,15 +126,15 @@ function buildPinkSheetEntries({ goldUnit = '($/troy oz)', silverUnit = '($/troy
     '</sheetData></worksheet>',
   ].join('');
 
-  return unzipEntries(buildZip([
-    ['xl/workbook.xml', workbook, 8],
-    ['xl/_rels/workbook.xml.rels', rels, 0],
-    ['xl/sharedStrings.xml', sharedStrings, 8],
-    ['xl/worksheets/sheet2.xml', sheet, 8],
-  ]));
+  return {
+    'xl/workbook.xml': strToU8(workbook),
+    'xl/_rels/workbook.xml.rels': strToU8(rels),
+    'xl/sharedStrings.xml': strToU8(sharedStrings),
+    'xl/worksheets/sheet2.xml': strToU8(sheet),
+  };
 }
 
-test('unzipEntries and parseMonthlySheet extract Gold and Silver rates and validate units', () => {
+test('parseMonthlySheet extracts Gold and Silver rates and validates units', () => {
   const series = parseMonthlySheet(buildPinkSheetEntries());
 
   assert.deepEqual(series.get('XAU'), [{ date: '1960-01-01', value: 0.025 }]);

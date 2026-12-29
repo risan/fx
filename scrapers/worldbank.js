@@ -1,7 +1,8 @@
 // World Bank Commodity Price Data (Pink Sheet), CC BY 4.0: monthly average gold and silver prices in nominal
 // USD per troy ounce, from 1960. Stored as units per 1 USD like every other series.
 import { join } from 'node:path';
-import { fetchBuffer, fetchText, roundRate, sourceDir, unzipEntries, writeSeries } from './lib.js';
+import { strFromU8, unzipSync } from 'fflate';
+import { fetchBuffer, fetchText, roundRate, sourceDir, writeSeries } from './lib.js';
 
 const PAGE_URL = 'https://www.worldbank.org/en/research/commodity-markets';
 const PINK_SHEET_RE = /https?:\/\/[^"'\s<>]+CMO-Historical-Data-Monthly\.xlsx(?:\?[^"'\s<>]*)?/i;
@@ -44,15 +45,15 @@ function parseSharedStrings(xml) {
 }
 
 function resolveMonthlySheetPath(entries) {
-  const workbookBuf = entries.get('xl/workbook.xml');
-  const relsBuf = entries.get('xl/_rels/workbook.xml.rels');
+  const workbookBuf = entries['xl/workbook.xml'];
+  const relsBuf = entries['xl/_rels/workbook.xml.rels'];
 
   if (!workbookBuf || !relsBuf) {
     throw new Error('Missing workbook metadata in Pink Sheet xlsx');
   }
 
-  const workbookXml = workbookBuf.toString('utf8');
-  const relsXml = relsBuf.toString('utf8');
+  const workbookXml = strFromU8(workbookBuf);
+  const relsXml = strFromU8(relsBuf);
   let targetId = null;
 
   for (const match of workbookXml.matchAll(/<sheet\b[^>]*>/g)) {
@@ -137,15 +138,15 @@ function parseRows(sheetXml, sharedStrings) {
 
 export function parseMonthlySheet(entries) {
   const sheetPath = resolveMonthlySheetPath(entries);
-  const sheetBuf = entries.get(sheetPath);
+  const sheetBuf = entries[sheetPath];
 
   if (!sheetBuf) {
     throw new Error(`Missing worksheet ${sheetPath} in Pink Sheet xlsx`);
   }
 
-  const sharedBuf = entries.get('xl/sharedStrings.xml');
-  const sharedStrings = sharedBuf ? parseSharedStrings(sharedBuf.toString('utf8')) : [];
-  const rows = parseRows(sheetBuf.toString('utf8'), sharedStrings);
+  const sharedBuf = entries['xl/sharedStrings.xml'];
+  const sharedStrings = sharedBuf ? parseSharedStrings(strFromU8(sharedBuf)) : [];
+  const rows = parseRows(strFromU8(sheetBuf), sharedStrings);
   let headerRow = null;
   let goldCol = null;
   let silverCol = null;
@@ -232,7 +233,7 @@ async function main() {
     throw new Error(`Could not download ${xlsxUrl}`);
   }
 
-  const series = parseMonthlySheet(unzipEntries(buffer));
+  const series = parseMonthlySheet(unzipSync(buffer));
   const folder = sourceDir('worldbank-monthly');
 
   for (const [code, rows] of series) {
