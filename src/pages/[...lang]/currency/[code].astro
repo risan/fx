@@ -49,7 +49,7 @@ const notice = {
 }[currency.code];
 ---
 
-<Base
+<Base crumb={currency.code}
   title={title}
   description={m.currency_description({ name: currency.name, code: currency.code, start: currency.start ?? '', end: currency.end ?? '' })}
   section="currencies"

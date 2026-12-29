@@ -4,6 +4,7 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import vue from '@astrojs/vue';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { sitemap } from './scripts/sitemap.js';
 import { publishMaps } from './src/vendor/ooops/upload-maps.mjs';
 
 // Astro only writes the root 404 page as 404.html. Cloudflare serves the nearest 404.html up the path, so /id/ needs its own.
@@ -42,7 +43,7 @@ export default defineConfig({
   site: 'https://fx.risanb.com',
   output: 'static',
   build: { concurrency: 1 },
-  integrations: [vue({ appEntrypoint: '/src/lib/vue-app.js' }), indonesianNotFoundPage, sourceMaps],
+  integrations: [vue({ appEntrypoint: '/src/lib/vue-app.js' }), indonesianNotFoundPage, sourceMaps, sitemap],
   vite: {
     environments: { client: { build: { sourcemap: 'hidden' } } },
     plugins: [
