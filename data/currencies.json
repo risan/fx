@@ -3,11 +3,11 @@
     "code": "AED",
     "name": "United Arab Emirates Dirham",
     "kind": "fiat",
-    "observations": 10958,
+    "observations": 10959,
     "start": "1966-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "value": 3.6725,
       "source": "imf-daily"
     },
@@ -28,7 +28,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 67.189,
+      "value": 67.18,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -67,7 +67,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 356.88,
+      "value": 356.82,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -106,7 +106,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 918.79,
+      "value": 919.36,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -125,7 +125,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 1629.46,
+      "value": 1629.28,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -159,12 +159,12 @@
     "code": "AUD",
     "name": "Australian Dollar",
     "kind": "fiat",
-    "observations": 14391,
+    "observations": 14392,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 1.53826,
+      "date": "2026-12-29",
+      "value": 1.536766,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -179,12 +179,12 @@
     "code": "AWG",
     "name": "Aruban Florin",
     "kind": "fiat",
-    "observations": 1182,
+    "observations": 1183,
     "start": "1986-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 1.79,
+      "date": "2026-12-29",
+      "value": 1.7913,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -222,7 +222,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 1.8317,
+      "value": 1.8324,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -261,7 +261,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 125.29,
+      "value": 125.32,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -339,7 +339,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 3018.31,
+      "value": 3017.28,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -371,12 +371,12 @@
     "code": "BND",
     "name": "Brunei Dollar",
     "kind": "fiat",
-    "observations": 7236,
+    "observations": 7237,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 1.3008,
+      "date": "2026-12-29",
+      "value": 1.3012,
       "source": "imf-daily"
     },
     "frequency": "daily",
@@ -396,7 +396,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 11.6692,
+      "value": 11.6729,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -410,12 +410,12 @@
     "code": "BRL",
     "name": "Brazilian Real",
     "kind": "fiat",
-    "observations": 11059,
+    "observations": 11060,
     "start": "1953-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 5.677718,
+      "date": "2026-12-29",
+      "value": 5.68036,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -472,7 +472,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 93.39,
+      "value": 93.42,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -491,8 +491,8 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 14.1522,
-      "source": "frankfurter"
+      "value": 14.14427,
+      "source": "imf-daily"
     },
     "frequency": "daily",
     "sources": [
@@ -500,7 +500,7 @@
       "frankfurter",
       "imf-daily"
     ],
-    "official": false
+    "official": true
   },
   {
     "code": "BYN",
@@ -511,7 +511,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 3.0087,
+      "value": 3.0095,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -544,12 +544,12 @@
     "code": "CAD",
     "name": "Canadian Dollar",
     "kind": "fiat",
-    "observations": 21176,
+    "observations": 21177,
     "start": "1945-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 1.434954,
+      "date": "2026-12-29",
+      "value": 1.438379,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -568,7 +568,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 2283.02,
+      "value": 2281.24,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -582,12 +582,12 @@
     "code": "CHF",
     "name": "Swiss Franc",
     "kind": "fiat",
-    "observations": 18941,
+    "observations": 18942,
     "start": "1953-09-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 0.8651307,
+      "date": "2026-12-29",
+      "value": 0.8668167,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -601,12 +601,12 @@
     "code": "CLP",
     "name": "Chilean Peso",
     "kind": "fiat",
-    "observations": 11376,
+    "observations": 11377,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 1015.18,
+      "date": "2026-12-29",
+      "value": 1019.27,
       "source": "imf-daily"
     },
     "frequency": "daily",
@@ -621,12 +621,12 @@
     "code": "CNY",
     "name": "Chinese Yuan",
     "kind": "fiat",
-    "observations": 11907,
+    "observations": 11908,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 6.683057,
+      "date": "2026-12-29",
+      "value": 6.672576,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -665,7 +665,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 446.05,
+      "value": 446.02,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -721,7 +721,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 103.27,
+      "value": 103.31,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -755,12 +755,12 @@
     "code": "CZK",
     "name": "Czech Koruna",
     "kind": "fiat",
-    "observations": 8676,
+    "observations": 8677,
     "start": "1993-01-04",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 22.96338,
+      "date": "2026-12-29",
+      "value": 23.02007,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -812,12 +812,12 @@
     "code": "DKK",
     "name": "Danish Krone",
     "kind": "fiat",
-    "observations": 18923,
+    "observations": 18924,
     "start": "1953-09-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 7.000749,
+      "date": "2026-12-29",
+      "value": 7.01163,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -836,7 +836,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 61.451,
+      "value": 61.512,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -850,12 +850,12 @@
     "code": "DZD",
     "name": "Algerian Dinar",
     "kind": "fiat",
-    "observations": 8654,
+    "observations": 8655,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 139.8918,
+      "date": "2026-12-29",
+      "value": 139.9047,
       "source": "imf-daily"
     },
     "frequency": "daily",
@@ -894,7 +894,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 53.875,
+      "value": 53.863,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -952,7 +952,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 161.69,
+      "value": 161.77,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -984,12 +984,12 @@
     "code": "EUR",
     "name": "Euro",
     "kind": "fiat",
-    "observations": 13374,
+    "observations": 13375,
     "start": "1974-06-28",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 0.9365927,
+      "date": "2026-12-29",
+      "value": 0.9379103,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -1042,12 +1042,12 @@
     "code": "FKP",
     "name": "Falkland Islands Pound",
     "kind": "fiat",
-    "observations": 720,
+    "observations": 721,
     "start": "2024-03-04",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 0.78236,
+      "date": "2026-12-29",
+      "value": 0.78257,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1079,12 +1079,12 @@
     "code": "GBP",
     "name": "British Pound",
     "kind": "fiat",
-    "observations": 20902,
+    "observations": 20903,
     "start": "1791-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 0.7824108,
+      "date": "2026-12-29",
+      "value": 0.7823579,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -1104,7 +1104,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 2.5862,
+      "value": 2.5864,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1123,7 +1123,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 11.9012,
+      "value": 11.8644,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1137,12 +1137,12 @@
     "code": "GIP",
     "name": "Gibraltar Pound",
     "kind": "fiat",
-    "observations": 729,
+    "observations": 730,
     "start": "2024-03-04",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 0.79199,
+      "date": "2026-12-29",
+      "value": 0.7921,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1160,7 +1160,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 73.669,
+      "value": 73.884,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1179,7 +1179,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 8979,
+      "value": 8977,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1218,7 +1218,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 7.6597,
+      "value": 7.6627,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1237,7 +1237,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 211.62,
+      "value": 211.37,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1251,12 +1251,12 @@
     "code": "HKD",
     "name": "Hong Kong Dollar",
     "kind": "fiat",
-    "observations": 11975,
+    "observations": 11976,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 7.839187,
+      "date": "2026-12-29",
+      "value": 7.837742,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -1276,7 +1276,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 26.849,
+      "value": 26.847,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1314,7 +1314,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 131.08,
+      "value": 131.07,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1328,12 +1328,12 @@
     "code": "HUF",
     "name": "Hungarian Forint",
     "kind": "fiat",
-    "observations": 20112,
+    "observations": 20113,
     "start": "1949-01-03",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 342.6524,
+      "date": "2026-12-29",
+      "value": 342.6655,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -1347,12 +1347,12 @@
     "code": "IDR",
     "name": "Indonesian Rupiah",
     "kind": "fiat",
-    "observations": 10257,
+    "observations": 10258,
     "start": "1967-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 18448,
+      "date": "2026-12-29",
+      "value": 18471.6,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -1387,12 +1387,12 @@
     "code": "ILS",
     "name": "Israeli New Shekel",
     "kind": "fiat",
-    "observations": 13529,
+    "observations": 13530,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 3.324904,
+      "date": "2026-12-29",
+      "value": 3.319546,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -1407,12 +1407,12 @@
     "code": "INR",
     "name": "Indian Rupee",
     "kind": "fiat",
-    "observations": 13865,
+    "observations": 13866,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 93.49583,
+      "date": "2026-12-29",
+      "value": 93.5725,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -1438,7 +1438,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 1514.21,
+      "value": 1514.4,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1463,7 +1463,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 2019949,
+      "value": 2040236,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1478,12 +1478,12 @@
     "code": "ISK",
     "name": "Icelandic Króna",
     "kind": "fiat",
-    "observations": 11867,
+    "observations": 11868,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 127.002,
+      "date": "2026-12-29",
+      "value": 127.1806,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -1522,7 +1522,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 157.6,
+      "value": 157.59,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1555,12 +1555,12 @@
     "code": "JPY",
     "name": "Japanese Yen",
     "kind": "fiat",
-    "observations": 14655,
+    "observations": 14656,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 162.5738,
+      "date": "2026-12-29",
+      "value": 162.7931,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -1580,7 +1580,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 129.92,
+      "value": 129.93,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1613,12 +1613,12 @@
     "code": "KHR",
     "name": "Cambodian Riel",
     "kind": "fiat",
-    "observations": 1509,
+    "observations": 1510,
     "start": "1957-01-01",
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 4084.57,
+      "value": 4085.45,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1637,7 +1637,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 460.75,
+      "value": 460.93,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1669,12 +1669,12 @@
     "code": "KRW",
     "name": "South Korean Won",
     "kind": "fiat",
-    "observations": 16692,
+    "observations": 16693,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 1339.402,
+      "date": "2026-12-29",
+      "value": 1331.27,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -1689,12 +1689,12 @@
     "code": "KWD",
     "name": "Kuwaiti Dinar",
     "kind": "fiat",
-    "observations": 7227,
+    "observations": 7228,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 0.3101,
+      "date": "2026-12-29",
+      "value": 0.3102,
       "source": "imf-daily"
     },
     "frequency": "daily",
@@ -1709,12 +1709,12 @@
     "code": "KYD",
     "name": "Cayman Islands Dollar",
     "kind": "fiat",
-    "observations": 1373,
+    "observations": 1374,
     "start": "1970-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 0.8372,
+      "date": "2026-12-29",
+      "value": 0.83698,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1733,7 +1733,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 455.64,
+      "value": 455.29,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1748,12 +1748,12 @@
     "code": "LAK",
     "name": "Laotian Kip",
     "kind": "fiat",
-    "observations": 1693,
+    "observations": 1694,
     "start": "1957-01-01",
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 22441,
+      "value": 22475,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1772,7 +1772,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 89839,
+      "value": 89813,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1816,7 +1816,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 161.19,
+      "value": 161.26,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1835,7 +1835,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 17.8269,
+      "value": 17.8345,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1913,7 +1913,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 6.5261,
+      "value": 6.5327,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1932,7 +1932,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 10.292,
+      "value": 10.2858,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1952,7 +1952,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 18.7492,
+      "value": 18.7483,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1990,7 +1990,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 57.672,
+      "value": 57.7,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2009,7 +2009,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 2099.74,
+      "value": 2097.91,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2028,7 +2028,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 3629.7,
+      "value": 3629.55,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2047,7 +2047,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 8.0804,
+      "value": 8.0789,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2086,7 +2086,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 40.863,
+      "value": 40.912,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2119,12 +2119,12 @@
     "code": "MUR",
     "name": "Mauritian Rupee",
     "kind": "fiat",
-    "observations": 6005,
+    "observations": 6006,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 48.1477,
+      "date": "2026-12-29",
+      "value": 47.7885,
       "source": "imf-daily"
     },
     "frequency": "daily",
@@ -2163,7 +2163,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 1733.91,
+      "value": 1733.74,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2177,12 +2177,12 @@
     "code": "MXN",
     "name": "Mexican Peso",
     "kind": "fiat",
-    "observations": 18571,
+    "observations": 18572,
     "start": "1954-04-19",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 19.95776,
+      "date": "2026-12-29",
+      "value": 19.89711,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -2196,12 +2196,12 @@
     "code": "MYR",
     "name": "Malaysian Ringgit",
     "kind": "fiat",
-    "observations": 14333,
+    "observations": 14334,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 4.167463,
+      "date": "2026-12-29",
+      "value": 4.159539,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -2221,7 +2221,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 63.67,
+      "value": 63.677,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2240,7 +2240,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 17.8269,
+      "value": 17.8345,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2259,7 +2259,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 1403.77,
+      "value": 1400.6,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2311,12 +2311,12 @@
     "code": "NOK",
     "name": "Norwegian Krone",
     "kind": "fiat",
-    "observations": 18851,
+    "observations": 18852,
     "start": "1953-12-14",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 9.954856,
+      "date": "2026-12-29",
+      "value": 9.982649,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -2335,7 +2335,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 149.58,
+      "value": 149.64,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2350,12 +2350,12 @@
     "code": "NZD",
     "name": "New Zealand Dollar",
     "kind": "fiat",
-    "observations": 14384,
+    "observations": 14385,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 1.859417,
+      "date": "2026-12-29",
+      "value": 1.86344,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -2370,11 +2370,11 @@
     "code": "OMR",
     "name": "Omani Rial",
     "kind": "fiat",
-    "observations": 8311,
+    "observations": 8312,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "value": 0.3845,
       "source": "imf-daily"
     },
@@ -2409,12 +2409,12 @@
     "code": "PEN",
     "name": "Peruvian Sol",
     "kind": "fiat",
-    "observations": 9434,
+    "observations": 9435,
     "start": "1960-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 3.485,
+      "date": "2026-12-29",
+      "value": 3.489,
       "source": "imf-daily"
     },
     "frequency": "daily",
@@ -2434,7 +2434,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 4.528,
+      "value": 4.5253,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2448,12 +2448,12 @@
     "code": "PHP",
     "name": "Philippine Peso",
     "kind": "fiat",
-    "observations": 12744,
+    "observations": 12745,
     "start": "1945-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 64.45162,
+      "date": "2026-12-29",
+      "value": 64.25905,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -2473,7 +2473,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 276.77,
+      "value": 276.74,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2488,12 +2488,12 @@
     "code": "PLN",
     "name": "Polish Zloty",
     "kind": "fiat",
-    "observations": 11312,
+    "observations": 11313,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 4.161281,
+      "date": "2026-12-29",
+      "value": 4.159632,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -2533,7 +2533,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 6187,
+      "value": 6235,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2547,11 +2547,11 @@
     "code": "QAR",
     "name": "Qatari Riyal",
     "kind": "fiat",
-    "observations": 8206,
+    "observations": 8207,
     "start": "1966-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "value": 3.64,
       "source": "imf-daily"
     },
@@ -2567,12 +2567,12 @@
     "code": "RON",
     "name": "Romanian Leu",
     "kind": "fiat",
-    "observations": 9813,
+    "observations": 9814,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 5.009553,
+      "date": "2026-12-29",
+      "value": 5.017445,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -2592,7 +2592,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 110.14,
+      "value": 110.15,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2630,7 +2630,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 1478.98,
+      "value": 1477.63,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2644,11 +2644,11 @@
     "code": "SAR",
     "name": "Saudi Riyal",
     "kind": "fiat",
-    "observations": 10477,
+    "observations": 10478,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "value": 3.75,
       "source": "imf-daily"
     },
@@ -2669,7 +2669,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 8.1784,
+      "value": 8.1805,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2702,12 +2702,12 @@
     "code": "SDG",
     "name": "Sudanese Pound",
     "kind": "fiat",
-    "observations": 3330,
+    "observations": 3332,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 600.03,
+      "date": "2026-12-29",
+      "value": 600.17,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2721,12 +2721,12 @@
     "code": "SEK",
     "name": "Swedish Krona",
     "kind": "fiat",
-    "observations": 18940,
+    "observations": 18941,
     "start": "1953-09-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 10.52121,
+      "date": "2026-12-29",
+      "value": 10.54024,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -2740,12 +2740,12 @@
     "code": "SGD",
     "name": "Singapore Dollar",
     "kind": "fiat",
-    "observations": 11974,
+    "observations": 11975,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 1.301115,
+      "date": "2026-12-29",
+      "value": 1.300319,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -2760,12 +2760,12 @@
     "code": "SHP",
     "name": "St. Helena Pound",
     "kind": "fiat",
-    "observations": 720,
+    "observations": 721,
     "start": "2024-03-04",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 0.78236,
+      "date": "2026-12-29",
+      "value": 0.78257,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2821,7 +2821,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 23.448,
+      "value": 23.545,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2877,7 +2877,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 37.289,
+      "value": 37.4,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2891,12 +2891,12 @@
     "code": "SSP",
     "name": "South Sudanese Pound",
     "kind": "fiat",
-    "observations": 1445,
+    "observations": 1446,
     "start": "2011-07-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 6051,
+      "date": "2026-12-29",
+      "value": 6055,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2935,7 +2935,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 22.945,
+      "value": 22.954,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2953,7 +2953,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 8.7502,
+      "value": 8.7503,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3002,7 +3002,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 17.8269,
+      "value": 17.8345,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3016,12 +3016,12 @@
     "code": "THB",
     "name": "Thai Baht",
     "kind": "fiat",
-    "observations": 11894,
+    "observations": 11895,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 34.04046,
+      "date": "2026-12-29",
+      "value": 33.97486,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -3041,7 +3041,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 9.2458,
+      "value": 9.2417,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3079,7 +3079,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 3.1218,
+      "value": 3.125,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3099,7 +3099,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 2.4602,
+      "value": 2.4591,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3113,12 +3113,12 @@
     "code": "TRY",
     "name": "Turkish Lira",
     "kind": "fiat",
-    "observations": 19535,
+    "observations": 19536,
     "start": "1950-01-02",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 51.64803,
+      "date": "2026-12-29",
+      "value": 51.67727,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -3175,7 +3175,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 2799.73,
+      "value": 2801.69,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3213,7 +3213,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 4327.4,
+      "value": 4326.38,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3252,7 +3252,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 12104,
+      "value": 12121,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3291,7 +3291,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 945.64,
+      "value": 945.91,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3309,7 +3309,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 26001,
+      "value": 25987,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3323,12 +3323,12 @@
     "code": "VUV",
     "name": "Vanuatu Vatu",
     "kind": "fiat",
-    "observations": 1526,
+    "observations": 1527,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 122.48,
+      "date": "2026-12-29",
+      "value": 122.66,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3347,7 +3347,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 2.8479,
+      "value": 2.8476,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3366,7 +3366,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 614.33,
+      "value": 614.57,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3404,7 +3404,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 0.00027776,
+      "value": 0.00027785,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3418,11 +3418,11 @@
     "code": "XCD",
     "name": "East Caribbean Dollar",
     "kind": "fiat",
-    "observations": 1529,
+    "observations": 1530,
     "start": "1957-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "value": 2.7,
       "source": "frankfurter"
     },
@@ -3437,12 +3437,12 @@
     "code": "XCG",
     "name": "Caribbean guilder",
     "kind": "fiat",
-    "observations": 446,
+    "observations": 447,
     "start": "2025-03-31",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 1.7968,
+      "date": "2026-12-29",
+      "value": 1.8021,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3455,12 +3455,12 @@
     "code": "XDR",
     "name": "IMF Special Drawing Right",
     "kind": "sdr",
-    "observations": 13279,
+    "observations": 13280,
     "start": "1974-07-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 0.75317,
+      "date": "2026-12-29",
+      "value": 0.75296,
       "source": "imf-daily"
     },
     "frequency": "daily",
@@ -3479,7 +3479,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 614.33,
+      "value": 614.57,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3493,12 +3493,12 @@
     "code": "XPF",
     "name": "CFP Franc",
     "kind": "fiat",
-    "observations": 720,
+    "observations": 721,
     "start": "2024-03-04",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 111.68,
+      "date": "2026-12-29",
+      "value": 111.88,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3522,7 +3522,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 236.41,
+      "value": 236.43,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3536,12 +3536,12 @@
     "code": "ZAR",
     "name": "South African Rand",
     "kind": "fiat",
-    "observations": 15248,
+    "observations": 15249,
     "start": "1900-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 17.86485,
+      "date": "2026-12-29",
+      "value": 17.88464,
       "source": "ecb"
     },
     "frequency": "daily",
@@ -3567,7 +3567,7 @@
     "end": "2026-12-29",
     "latest": {
       "date": "2026-12-29",
-      "value": 22.765,
+      "value": 22.774,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3581,12 +3581,12 @@
     "code": "ZWG",
     "name": "Zimbabwean Gold",
     "kind": "fiat",
-    "observations": 593,
+    "observations": 594,
     "start": "2024-09-02",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "latest": {
-      "date": "2026-12-28",
-      "value": 26.453,
+      "date": "2026-12-29",
+      "value": 26.33,
       "source": "frankfurter"
     },
     "frequency": "daily",
