@@ -77,3 +77,28 @@ test('the list of bases lines up with its field on both pages', async ({ page })
     }).toPass();
   }
 });
+
+test('another base stays in the address, and the way back to the default restores the page', async ({ page }) => {
+  await page.goto('/currency/idr/?base=EUR');
+  await expect(page.locator('.chart-tip')).toBeAttached();
+  await expect(page).toHaveURL('/currency/idr/?base=EUR');
+  await page.goto('/currency/idr/');
+
+  const value = page.locator('#latest-value');
+  const builtIn = await value.textContent();
+
+  await page.locator('#base').click();
+  await page.locator('.base-menu').getByText('Euro', { exact: true }).click();
+  await expect(page).toHaveURL('/currency/idr/?base=EUR');
+  await expect(value).not.toHaveText(builtIn);
+  await page.locator('.combo-clear').click();
+  await expect(page).toHaveURL('/currency/idr/');
+  await expect(value).toHaveText(builtIn);
+});
+
+test('the latest value stays when the history does not load', async ({ page }) => {
+  await page.route('**/api/**', (route) => route.abort());
+  await page.goto('/currency/idr/');
+  await expect(page.locator('#chart-retry')).toBeVisible();
+  await expect(page.locator('#latest-value')).toContainText(/\d/);
+});
