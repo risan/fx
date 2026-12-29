@@ -13,7 +13,7 @@ import SortPicker from './SortPicker.vue';
 import Sparkline from './Sparkline.vue';
 import StatStrip from './StatStrip.vue';
 import UnofficialStatus from './UnofficialStatus.vue';
-import { OPTIONAL_COLUMNS, columnsForWidth, currenciesToCsv, latestRate, parseColumns } from '../lib/columns.js';
+import { OPTIONAL_COLUMNS, columnsForWidth, currenciesToCsv, latestQuote, parseColumns } from '../lib/columns.js';
 import { currencyIcon } from '../lib/currency-icons.js';
 import { formatDate, formatRate, tightenSeparators } from '../lib/format.js';
 import { intlLocale } from '../lib/i18n.js';
@@ -52,7 +52,7 @@ const filtered = computed(() =>
     .map((currency) => {
       const trend = trendSeries(trends, currency.code, base.value.code);
 
-      return { ...currency, rate: latestRate(currency, base.value), trend, change: trend?.change ?? undefined };
+      return { ...currency, ...latestQuote(currency, base.value), trend, change: trend?.change ?? undefined };
     }),
 );
 
@@ -68,7 +68,7 @@ const columns = [
     sortDescFirst: true,
     sortUndefined: 'last',
   },
-  { id: 'date', accessorFn: (currency) => currency.latest.date, header: labels.columns.date, sortDescFirst: true },
+  { accessorKey: 'date', header: labels.columns.date, sortDescFirst: true },
   { accessorKey: 'kind', header: labels.columns.kind },
   { accessorKey: 'start', header: labels.columns.range },
 ].map((column) => ({ sortDescFirst: false, ...column }));
@@ -223,7 +223,7 @@ const rows = computed(() =>
   table.getRowModel().rows.map(({ original: currency }) => {
     const rate = formatRate(currency.rate, locale);
     const { trend } = currency;
-    const date = formatDate(currency.latest.date, locale);
+    const date = formatDate(currency.date, locale);
     const isRetired = currency.kind === 'retired';
 
     return {

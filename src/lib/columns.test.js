@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { columnsForWidth, currenciesToCsv, latestRate, parseColumns } from './columns.js';
+import { columnsForWidth, currenciesToCsv, latestQuote, parseColumns } from './columns.js';
 
 const usd = {
   code: 'USD',
@@ -68,11 +68,12 @@ test('a retired currency has a rate only in the dollar and in a currency that st
   const nlg = { ...dem, code: 'NLG', latest: { value: 2, date: '1998-12-31' } };
   const hrk = { ...dem, code: 'HRK', latest: { value: 7, date: '2022-12-30' } };
 
-  assert.equal(latestRate(dem, usd), 1.6);
-  assert.equal(latestRate(usd, dem), 1 / 1.6);
-  assert.equal(latestRate(nlg, dem), 1.25);
-  assert.equal(latestRate(dem, eur), undefined);
-  assert.equal(latestRate(eur, dem), undefined);
-  assert.equal(latestRate(hrk, dem), undefined);
+  assert.deepEqual(latestQuote(dem, usd), { rate: 1.6, date: '1998-12-31' });
+  assert.deepEqual(latestQuote(usd, dem), { rate: 1 / 1.6, date: '1998-12-31' });
+  assert.equal(latestQuote(nlg, dem).rate, 1.25);
+  assert.equal(latestQuote(dem, eur).rate, undefined);
+  assert.equal(latestQuote(eur, dem).rate, undefined);
+  assert.equal(latestQuote(hrk, dem).rate, undefined);
   assert.match(currenciesToCsv([dem], eur, []), /^DEM,German Mark,EUR,,true$/m);
+  assert.match(currenciesToCsv([usd], dem, ['date']), /^USD,US Dollar,DEM,0.625,true,1998-12-31$/m);
 });

@@ -18,17 +18,17 @@ export function parseColumns(text) {
   }
 }
 
-// The latest rate in the base. A currency that no longer exists stopped at an old value, which says nothing next to a
-// rate of another day. The dollar is always 1, so it fits every day.
-export function latestRate(currency, base) {
+// The latest rate in the base, and its day. A currency that no longer exists stopped at an old value, which says nothing
+// next to a rate of another day. The dollar is always 1, so it takes the day of the other one.
+export function latestQuote(currency, base) {
   const hasRetired = currency.kind === 'retired' || base.kind === 'retired';
-  const hasDollar = currency.code === 'USD' || base.code === 'USD';
+  const date = currency.code === 'USD' && base.kind === 'retired' ? base.latest.date : currency.latest.date;
 
-  if (hasRetired && !hasDollar && currency.latest.date !== base.latest.date) {
-    return undefined;
+  if (hasRetired && base.code !== 'USD' && date !== base.latest.date) {
+    return { rate: undefined, date };
   }
 
-  return currency.latest.value / base.latest.value;
+  return { rate: currency.latest.value / base.latest.value, date };
 }
 
 const csvCell = (value) => {
@@ -40,7 +40,7 @@ const csvCell = (value) => {
 // The change is a fraction: 0.05 is 5%. Without `official`, a file could pass off a calculated rate as an official one.
 const CSV_FIELDS = {
   change: { change_1y: (currency) => currency.change },
-  date: { date: (currency) => currency.latest.date },
+  date: { date: (currency, base) => latestQuote(currency, base).date },
   kind: { kind: (currency) => currency.kind },
   start: { start: (currency) => currency.start, end: (currency) => currency.end },
 };
@@ -50,11 +50,11 @@ export function currenciesToCsv(currencies, base, columns) {
     code: (currency) => currency.code,
     name: (currency) => currency.name,
     base: () => base.code,
-    rate: (currency) => latestRate(currency, base),
+    rate: (currency) => latestQuote(currency, base).rate,
     official: (currency) => currency.official && base.official,
     ...Object.assign({}, ...columns.map((id) => CSV_FIELDS[id])),
   };
-  const rows = currencies.map((currency) => Object.values(fields).map((field) => csvCell(field(currency))));
+  const rows = currencies.map((currency) => Object.values(fields).map((field) => csvCell(field(currency, base))));
 
   return `${[Object.keys(fields), ...rows].map((row) => row.join(',')).join('\n')}\n`;
 }

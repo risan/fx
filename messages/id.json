@@ -38,7 +38,7 @@
   "unofficial_hint": "Setidaknya satu nilai berasal dari perhitungan kurs acuan atau harga dari pihak swasta.",
   "last_value_on": "terakhir {date}",
   "retired_rate_hint": "Nilai terakhir dari {date}. Nilai ini tidak dibandingkan dengan kurs dari hari lain.",
-  "rate_note": "Setiap baris menunjukkan berapa unit mata uang itu yang didapat dari satu unit mata uang dasar, menurut nilai terbarunya. Tanggalnya bisa berbeda antar mata uang. Perubahan berwarna hijau berarti mata uang dasar membeli lebih banyak daripada setahun lalu. Perubahan dan median dapat mencakup nilai tidak resmi.",
+  "rate_note": "Setiap baris menunjukkan berapa unit mata uang itu yang didapat dari satu unit mata uang dasar, menurut nilai terbarunya. Tanggalnya bisa berbeda antar mata uang. Tanda strip berarti tidak ada kurs: salah satunya mata uang yang tidak berlaku lagi, dan nilai terakhir keduanya dari hari yang berbeda. Perubahan berwarna hijau berarti mata uang dasar membeli lebih banyak daripada setahun lalu. Perubahan dan median dapat mencakup nilai tidak resmi.",
   "rate_per": "{code} per 1 {base}",
   "currency_title": "{code}: {name}",
   "currency_description": "Riwayat kurs {name} ({code}) terhadap mata uang apa pun, dari {start} sampai {end}.",

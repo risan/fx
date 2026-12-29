@@ -96,6 +96,21 @@ test('another base changes the rates and the links', async ({ page, open }) => {
   await expect(rate).not.toHaveText(/^1$/);
 });
 
+test('a retired base has a rate only for the dollar and for currencies of the same day, and the others come last', async ({
+  page,
+  open,
+}) => {
+  await open('/?base=DEM&sort=rate');
+
+  const rates = (await rows(page).locator('td.num:nth-child(2)').allInnerTexts()).map((text) => text.trim());
+  const firstEmpty = rates.indexOf('–');
+  const dollar = rows(page).filter({ has: page.locator('a[href^="/currency/usd/"]') });
+
+  expect(firstEmpty).toBeGreaterThan(5);
+  expect(rates.slice(firstEmpty).every((rate) => rate === '–')).toBe(true);
+  await expect(dollar).toContainText('Dec 31, 1998');
+});
+
 test('the columns fit the screen until the reader chooses, and the choice stays', async ({ page, open }) => {
   await open('/', { width: 1024, height: 800 });
   expect(await heads(page)).toHaveLength(5);

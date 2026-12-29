@@ -38,7 +38,7 @@
   "unofficial_hint": "At least one input is a calculated reference or a private price.",
   "last_value_on": "last {date}",
   "retired_rate_hint": "The last value is from {date}. It is not compared with a rate of another day.",
-  "rate_note": "Each row shows how many units of the currency one unit of the base buys, from its latest value. Dates can differ between currencies. A green change means that the base buys more than a year ago. Changes and medians can include unofficial values.",
+  "rate_note": "Each row shows how many units of the currency one unit of the base buys, from its latest value. Dates can differ between currencies. A dash means that there is no rate: one of the two is a retired currency, and their last values are from different days. A green change means that the base buys more than a year ago. Changes and medians can include unofficial values.",
   "rate_per": "{code} per 1 {base}",
   "currency_title": "{code}: {name}",
   "currency_description": "History of the {name} ({code}) exchange rate against any currency, from {start} to {end}.",
