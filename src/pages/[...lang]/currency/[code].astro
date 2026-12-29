@@ -304,6 +304,16 @@ const notice = {
   const seriesCache = new Map();
   const sourceMap = JSON.parse(root.dataset.sourceMap);
   const seriesBreaks = JSON.parse(root.dataset.breaks);
+  const latestValue = document.querySelector('#latest-value');
+  const latestPair = document.querySelector('#latest-pair');
+  const latestDate = document.querySelector('#latest-date');
+  const latestStatus = document.querySelector('#latest-status');
+  const builtIn = {
+    value: latestValue.textContent,
+    pair: latestPair.textContent,
+    date: latestDate.textContent,
+    statusHidden: latestStatus.hidden,
+  };
 
   let points = [];
   let chart = null;
@@ -501,11 +511,10 @@ const notice = {
   function showLatest(base, quoteSeries, baseSeries) {
     const latest = points.at(-1);
     const ids = [...latest.quote.sourceIds, ...latest.base.sourceIds];
-    document.querySelector('#latest-status').hidden = ids.every((id) => sourceMap[id]?.official);
-
-    document.querySelector('#latest-value').textContent = formatRate(latest.value, locale);
-    document.querySelector('#latest-pair').textContent = root.dataset.pairTemplate.replace('{code}', code).replace('{base}', base);
-    document.querySelector('#latest-date').textContent = root.dataset.asOfTemplate.replace('{date}', formatDate(latest.date, locale));
+    latestStatus.hidden = ids.every((id) => sourceMap[id]?.official);
+    latestValue.textContent = formatRate(latest.value, locale);
+    latestPair.textContent = root.dataset.pairTemplate.replace('{code}', code).replace('{base}', base);
+    latestDate.textContent = root.dataset.asOfTemplate.replace('{date}', formatDate(latest.date, locale));
 
     const computed = fillTemplate(root.dataset.computedTemplate, {
       quoteValue: formatRate(latest.quoteValue, locale),
@@ -538,10 +547,13 @@ const notice = {
     chart?.destroy();
     chart = null;
     points = [];
-    document.querySelector('#latest-value').textContent = '–';
-    document.querySelector('#latest-pair').textContent = '';
-    document.querySelector('#latest-date').textContent = '';
-    document.querySelector('#latest-status').hidden = true;
+
+    // The page is built with the latest value, so it stays while the base is the default.
+    const keep = baseState.value === defaultBase;
+    latestValue.textContent = keep ? builtIn.value : '–';
+    latestPair.textContent = keep ? builtIn.pair : '';
+    latestDate.textContent = keep ? builtIn.date : '';
+    latestStatus.hidden = keep ? builtIn.statusHidden : true;
     chartElement.hidden = true;
     message.hidden = false;
     message.textContent = text;
@@ -606,7 +618,9 @@ const notice = {
       params.set('base', base);
     }
 
-    history.replaceState(null, '', `${location.pathname}${params.size > 0 ? `?${params}` : ''}`);
+    // URLSearchParams has no `size` before Safari 17.
+    const query = params.toString();
+    history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}`);
   }
 
   root.addEventListener('basechange', (event) => {
