@@ -13,7 +13,7 @@ import SortPicker from './SortPicker.vue';
 import Sparkline from './Sparkline.vue';
 import StatStrip from './StatStrip.vue';
 import UnofficialStatus from './UnofficialStatus.vue';
-import { OPTIONAL_COLUMNS, columnsForWidth, currenciesToCsv, parseColumns } from '../lib/columns.js';
+import { OPTIONAL_COLUMNS, columnsForWidth, currenciesToCsv, latestRate, parseColumns } from '../lib/columns.js';
 import { currencyIcon } from '../lib/currency-icons.js';
 import { formatDate, formatRate, tightenSeparators } from '../lib/format.js';
 import { intlLocale } from '../lib/i18n.js';
@@ -52,14 +52,14 @@ const filtered = computed(() =>
     .map((currency) => {
       const trend = trendSeries(trends, currency.code, base.value.code);
 
-      return { ...currency, trend, change: trend?.change ?? undefined };
+      return { ...currency, rate: latestRate(currency, base.value), trend, change: trend?.change ?? undefined };
     }),
 );
 
 const columns = [
   { accessorKey: 'code', header: labels.columns.code },
   { accessorKey: 'name', header: labels.columns.name },
-  { id: 'rate', accessorFn: (currency) => currency.latest.value, meta: { isNumber: true }, sortDescFirst: true },
+  { accessorKey: 'rate', meta: { isNumber: true }, sortDescFirst: true, sortUndefined: 'last' },
   { id: 'trend', header: labels.columns.trend, enableSorting: false },
   {
     accessorKey: 'change',
@@ -221,7 +221,7 @@ const isSorted = (id) => sorting.value[0]?.id === id;
 
 const rows = computed(() =>
   table.getRowModel().rows.map(({ original: currency }) => {
-    const rate = formatRate(currency.latest.value / base.value.latest.value, locale);
+    const rate = formatRate(currency.rate, locale);
     const { trend } = currency;
     const date = formatDate(currency.latest.date, locale);
     const isRetired = currency.kind === 'retired';
@@ -229,12 +229,10 @@ const rows = computed(() =>
     return {
       currency,
       rate,
-      cellRate: tightenSeparators(
-        rate.length > 13 ? shortRate.format(currency.latest.value / base.value.latest.value) : rate,
-      ),
+      cellRate: tightenSeparators(rate.length > 13 ? shortRate.format(currency.rate) : rate),
       change: tightenSeparators(changeText(currency.change)),
       changeClass: changeClass(currency.change),
-      isUnofficial: !currency.official || !base.value.official,
+      isUnofficial: currency.rate !== undefined && (!currency.official || !base.value.official),
       date: isRetired ? fill(labels.lastValueOn, { date }) : date,
       dateHint: isRetired ? fill(labels.retiredHint, { date }) : undefined,
       trend: trend?.values,

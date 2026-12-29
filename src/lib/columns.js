@@ -18,6 +18,19 @@ export function parseColumns(text) {
   }
 }
 
+// The latest rate in the base. A currency that no longer exists stopped at an old value, which says nothing next to a
+// rate of another day. The dollar is always 1, so it fits every day.
+export function latestRate(currency, base) {
+  const hasRetired = currency.kind === 'retired' || base.kind === 'retired';
+  const hasDollar = currency.code === 'USD' || base.code === 'USD';
+
+  if (hasRetired && !hasDollar && currency.latest.date !== base.latest.date) {
+    return undefined;
+  }
+
+  return currency.latest.value / base.latest.value;
+}
+
 const csvCell = (value) => {
   const text = String(value ?? '');
 
@@ -37,7 +50,7 @@ export function currenciesToCsv(currencies, base, columns) {
     code: (currency) => currency.code,
     name: (currency) => currency.name,
     base: () => base.code,
-    rate: (currency) => currency.latest.value / base.latest.value,
+    rate: (currency) => latestRate(currency, base),
     official: (currency) => currency.official && base.official,
     ...Object.assign({}, ...columns.map((id) => CSV_FIELDS[id])),
   };
