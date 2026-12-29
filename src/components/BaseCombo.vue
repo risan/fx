@@ -80,6 +80,7 @@ function clear() {
       <ComboboxPortal>
         <ComboboxContent
           class="combo-menu base-menu"
+          :aria-label="labels.base"
           position="popper"
           :align="align"
           :side-offset="5"
