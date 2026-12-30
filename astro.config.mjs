@@ -44,7 +44,7 @@ const olderPhones = {
 };
 
 export default defineConfig({
-  site: 'https://fx.risanb.com',
+  site: 'https://fx.datatins.com',
   output: 'static',
   build: { concurrency: 1 },
   integrations: [vue({ appEntrypoint: '/src/lib/vue-app.js' }), indonesianNotFoundPage, sourceMaps, sitemap],

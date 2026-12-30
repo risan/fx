@@ -2,7 +2,7 @@
 
 Historical currency reference rates, a static API and a web explorer. Coverage and reuse rights vary by source. Built with Astro and updated daily via GitHub Actions.
 
-**Live site:** [fx.risanb.com](https://fx.risanb.com) (English at `/`, Indonesian at `/id/`)
+**Live site:** [fx.datatins.com](https://fx.datatins.com) (English at `/`, Indonesian at `/id/`)
 
 ## Table of Contents
 
@@ -19,8 +19,8 @@ Historical currency reference rates, a static API and a web explorer. Coverage a
 Access requires no API key or login. See [source terms](#sources--credits) before reusing data.
 
 1. **Read directly from this repo**: all raw files are CSV and JSON under `data/`. Start with `data/currencies.json` for the list of currencies.
-2. **Download ZIP archives**: grab `rates.zip` (or `rates-1.zip`, `rates-2.zip`, ... when one zip would be too large) at [fx.risanb.com/download/](https://fx.risanb.com/download/).
-3. **Call the read-only API**: static JSON and CSV endpoints with open CORS (`Access-Control-Allow-Origin: *`), documented at [fx.risanb.com/api/](https://fx.risanb.com/api/).
+2. **Download ZIP archives**: grab `rates.zip` (or `rates-1.zip`, `rates-2.zip`, ... when one zip would be too large) at [fx.datatins.com/download/](https://fx.datatins.com/download/).
+3. **Call the read-only API**: static JSON and CSV endpoints with open CORS (`Access-Control-Allow-Origin: *`), documented at [fx.datatins.com/api/](https://fx.datatins.com/api/).
 
 ## What's Included
 
@@ -37,7 +37,7 @@ The explorer computes any pair as a cross rate, `value(quote) / value(base)`, on
 
 ## API Reference
 
-All endpoints live under `https://fx.risanb.com`:
+All endpoints live under `https://fx.datatins.com`:
 
 | Endpoint | Description |
 |---|---|
@@ -111,7 +111,7 @@ Every pull request to `main`, and every merge, runs the lint, the format check, 
 
 ## Deployment
 
-The site is a set of static assets served by a Cloudflare Worker with no script (`cloudflare.config.ts`: name `fx`, `notFoundHandling: '404-page'`). That file also names the custom domain `fx.risanb.com`. Cloudflare Workers Builds deploys from `main` after every push, including the data commits:
+The site is a set of static assets served by a Cloudflare Worker with no script (`cloudflare.config.ts`: name `fx`, `notFoundHandling: '404-page'`). That file also names the custom domain `fx.datatins.com`. Cloudflare Workers Builds deploys from `main` after every push, including the data commits:
 
 - Build command: `npm run build`
 - Deploy command: `npm run cf:deploy`
@@ -120,11 +120,11 @@ The site is a set of static assets served by a Cloudflare Worker with no script 
 
 ## Visits
 
-[PagePatrol](https://github.com/risan/pagepatrol), the site owner's own analytics at `patrol.risanb.com`, counts the visits without cookies, and clicks on the buttons with a name in `data-pagepulse-click`. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). PagePatrol accepts visits only from `fx.risanb.com`, and the script does nothing on localhost.
+[PagePatrol](https://github.com/risan/pagepatrol), the site owner's own analytics at `patrol.risanb.com`, counts the visits without cookies, and clicks on the buttons with a name in `data-pagepulse-click`. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). PagePatrol accepts visits only from `fx.datatins.com`, and the script does nothing on localhost.
 
 ## Error reports
 
-Errors in the browser go to [PagePatrol](https://github.com/risan/pagepatrol), the site owner's own error tracker at `patrol.risanb.com`. This happens only on `fx.risanb.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.
+Errors in the browser go to [PagePatrol](https://github.com/risan/pagepatrol), the site owner's own error tracker at `patrol.risanb.com`. This happens only on `fx.datatins.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.
 
 A report holds the error and its stack, the page address without the part after `?` or `#`, the browser, the screen and window size, and up to 15 recent steps: pages opened, the kind of control clicked, and failed requests. Quoted text, links, email addresses and numbers are removed from error messages, because they can hold what a visitor typed.
 
@@ -141,6 +141,6 @@ Access does not confer a blanket licence. Each ZIP includes the source registry.
 - [Coin Metrics Community](https://coinmetrics.io/community-network-data/) prices are inverted from USD and credited under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Noncommercial use only.
 - [Frankfurter](https://frankfurter.dev/#faq) permits storage and commercial use of calculated blends including exports. Its provider-specific figures carry separate terms. Confirm permission for bulk republication before distributing a mirror.
 
-Every row of every merged series names its source; the full list with links and official or unofficial status is on [fx.risanb.com/sources/](https://fx.risanb.com/sources/) and in `data/sources.json`. Fonts: Schibsted Grotesk and Fragment Mono via Fontsource. Charts: uPlot. Zip files: fflate.
+Every row of every merged series names its source; the full list with links and official or unofficial status is on [fx.datatins.com/sources/](https://fx.datatins.com/sources/) and in `data/sources.json`. Fonts: Schibsted Grotesk and Fragment Mono via Fontsource. Charts: uPlot. Zip files: fflate.
 
 Not financial advice. Check a rate with your bank or broker before you trade.
