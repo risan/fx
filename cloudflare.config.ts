@@ -6,7 +6,7 @@ export default defineConfig({
     name: 'fx',
     compatibilityDate: '2026-12-01',
     domains: ['fx.datatins.com'],
-    workersDev: true,
+    workersDev: false,
     assets: { notFoundHandling: '404-page' },
   },
 });
