@@ -19,7 +19,7 @@ const CONVENTIONS = [m.api_conv_base(), m.api_conv_cross(), m.api_conv_dates(), 
 const CODE_THEMES = { light: 'github-light', dark: 'github-dark' };
 
 const EXAMPLE = `const loadRates = async (code) => {
-  const url = new URL('/api/rates/' + code + '.json', 'https://fx.risanb.com');
+  const url = new URL('/api/rates/' + code + '.json', 'https://fx.datatins.com');
   const response = await fetch(url);
 
   return response.json();

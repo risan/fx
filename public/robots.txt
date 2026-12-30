@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fx.risanb.com/sitemap.xml
+Sitemap: https://fx.datatins.com/sitemap.xml

@@ -5,7 +5,7 @@ export default defineConfig({
   worker: {
     name: 'fx',
     compatibilityDate: '2026-12-01',
-    domains: ['fx.risanb.com'],
+    domains: ['fx.datatins.com'],
     workersDev: true,
     assets: { notFoundHandling: '404-page' },
   },

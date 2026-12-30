@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 
 export const DATA_DIR = new URL('../data/', import.meta.url).pathname;
 const MIN_KEPT_SHARE = 0.95;
-export const USER_AGENT = 'fx.risanb.com open-data scraper (+https://github.com/risan/fx)';
+export const USER_AGENT = 'fx.datatins.com open-data scraper (+https://github.com/risan/fx)';
 
 async function fetchWithRetries(url, { headers = {}, attempts = 4 }, read) {
   for (let attempt = 1; ; attempt += 1) {
