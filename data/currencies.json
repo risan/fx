@@ -222,7 +222,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 1.8444,
+      "value": 1.8446,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -486,13 +486,13 @@
     "code": "BWP",
     "name": "Botswanan Pula",
     "kind": "fiat",
-    "observations": 1762,
+    "observations": 1763,
     "start": "1957-01-01",
-    "end": "2026-12-31",
+    "end": "2027-01-01",
     "latest": {
-      "date": "2026-12-31",
-      "value": 14.22475,
-      "source": "imf-daily"
+      "date": "2027-01-01",
+      "value": 14.3046,
+      "source": "frankfurter"
     },
     "frequency": "daily",
     "sources": [
@@ -500,7 +500,7 @@
       "frankfurter",
       "imf-daily"
     ],
-    "official": true
+    "official": false
   },
   {
     "code": "BYN",
@@ -660,11 +660,11 @@
     "code": "CRC",
     "name": "Costa Rican Colón",
     "kind": "fiat",
-    "observations": 1841,
+    "observations": 1842,
     "start": "1957-01-01",
-    "end": "2026-12-31",
+    "end": "2027-01-01",
     "latest": {
-      "date": "2026-12-31",
+      "date": "2027-01-01",
       "value": 447.7,
       "source": "frankfurter"
     },
@@ -721,7 +721,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 103.98,
+      "value": 103.99,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -952,7 +952,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 162.03,
+      "value": 162.26,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1047,7 +1047,7 @@
     "end": "2026-12-31",
     "latest": {
       "date": "2026-12-31",
-      "value": 0.78585,
+      "value": 0.78587,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1637,7 +1637,7 @@
     "end": "2026-12-31",
     "latest": {
       "date": "2026-12-31",
-      "value": 463.72,
+      "value": 463.74,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1913,7 +1913,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 6.5551,
+      "value": 6.5549,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -1932,7 +1932,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 10.3043,
+      "value": 10.307,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2259,7 +2259,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 1392.37,
+      "value": 1392.09,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2273,11 +2273,11 @@
     "code": "NIO",
     "name": "Nicaraguan Córdoba",
     "kind": "fiat",
-    "observations": 1841,
+    "observations": 1842,
     "start": "1957-01-01",
-    "end": "2026-12-31",
+    "end": "2027-01-01",
     "latest": {
-      "date": "2026-12-31",
+      "date": "2027-01-01",
       "value": 36.624,
       "source": "frankfurter"
     },
@@ -2335,7 +2335,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 149.83,
+      "value": 149.85,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2592,7 +2592,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 110.84,
+      "value": 110.87,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2702,11 +2702,11 @@
     "code": "SDG",
     "name": "Sudanese Pound",
     "kind": "fiat",
-    "observations": 3334,
+    "observations": 3335,
     "start": "1957-01-01",
-    "end": "2026-12-31",
+    "end": "2027-01-01",
     "latest": {
-      "date": "2026-12-31",
+      "date": "2027-01-01",
       "value": 600.47,
       "source": "frankfurter"
     },
@@ -2765,7 +2765,7 @@
     "end": "2026-12-31",
     "latest": {
       "date": "2026-12-31",
-      "value": 0.78585,
+      "value": 0.78587,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2821,7 +2821,7 @@
     "end": "2026-12-31",
     "latest": {
       "date": "2026-12-31",
-      "value": 23.457,
+      "value": 23.67,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -2935,7 +2935,7 @@
     "end": "2026-12-31",
     "latest": {
       "date": "2026-12-31",
-      "value": 23.093,
+      "value": 23.094,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3079,7 +3079,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 3.1358,
+      "value": 3.1366,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3213,7 +3213,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 4340.62,
+      "value": 4337.81,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3366,7 +3366,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 618.58,
+      "value": 618.64,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3479,7 +3479,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 618.58,
+      "value": 618.64,
       "source": "frankfurter"
     },
     "frequency": "daily",
@@ -3567,7 +3567,7 @@
     "end": "2027-01-01",
     "latest": {
       "date": "2027-01-01",
-      "value": 22.58,
+      "value": 22.583,
       "source": "frankfurter"
     },
     "frequency": "daily",
